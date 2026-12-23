@@ -456,7 +456,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 </head>
-<body data-build="FAMILIA-VITRINE-2026-12-23-TURMAS" data-app="APP-274e67da2a">
+<body data-build="FAMILIA-VITRINE-2026-12-23-TURMAS" data-app="APP-042cc42719">
 <div class="app">
   <aside class="side">
     <div class="marca"><span class="mk" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 34C16 26 24 16 33 6"/><path d="M14 27c-4-1-7 0-9 3 4 1 7 0 9-3zM19 21c-1-4-4-6-8-6 0 4 3 6 8 6zM21 20c4 0 7-2 8-6-4 0-7 2-8 6zM25 15c-1-4-3-6-7-7 0 4 3 6 7 7zM27 13c4 0 6-2 7-5-4 0-6 2-7 5zM16 25c4 1 7 0 9-3-4-1-7 0-9 3z"/></g></svg></span><div><b>Espa&#231;o da Fam&#237;lia</b><small>IA do Catequista</small></div></div>
@@ -1924,11 +1924,16 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
 <div class="ins-fundo ins-oculto" id="ins-fundo">
   <div class="ins-folha" role="dialog" aria-modal="true" aria-labelledby="ins-tit">
     <h2 id="ins-tit">Instalar no iPhone</h2>
-    <p>S&#227;o tr&#234;s toques, sem passar pela loja.</p>
-    <ol>
+    <p id="ins-subtit">S&#227;o tr&#234;s toques, sem passar pela loja.</p>
+    <ol id="ins-passos-ios">
       <li><i>1</i><span>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" fill="none" stroke="#fabc4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> na barra do Safari.</span></li>
       <li><i>2</i><span>Role a lista e toque em <b>Adicionar &#224; Tela de In&#237;cio</b>.</span></li>
       <li><i>3</i><span>Toque em <b>Adicionar</b>. O &#237;cone aparece junto dos seus aplicativos.</span></li>
+    </ol>
+    <ol id="ins-passos-android" class="ins-oculto">
+      <li><i>1</i><span>Toque no <b>menu do navegador</b>: os tr&#234;s pontinhos, no alto, ou as tr&#234;s linhas, embaixo.</span></li>
+      <li><i>2</i><span>Toque em <b>Adicionar &#224; tela inicial</b> ou em <b>Instalar aplicativo</b>.</span></li>
+      <li><i>3</i><span>Confirme em <b>Instalar</b> ou <b>Adicionar</b>. O &#237;cone aparece junto dos seus aplicativos.</span></li>
     </ol>
     <button class="ins-btn" id="ins-entendi" type="button">Entendi</button>
   </div>
@@ -1946,12 +1951,25 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
   var safari=ios&&!/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV/.test(ua);
   function mostrar(){barra.classList.remove('ins-oculto')}
   function adiar(){barra.classList.add('ins-oculto');fundo.classList.add('ins-oculto');try{localStorage.setItem(CHAVE,String(Date.now()))}catch(e){}}
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();convite=e;mostrar()});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();convite=e;acao.classList.remove('ins-oculto');acao.textContent='Instalar';sub.textContent='Abra com um toque.';mostrar()});
   window.addEventListener('appinstalled',function(){barra.classList.add('ins-oculto')});
   if(ios){
     if(safari){acao.textContent='Ver como';sub.textContent="Tr\xeas toques, sem loja."}
     else{acao.classList.add('ins-oculto');sub.textContent='Para instalar, abra este endere\xe7o no Safari.'}
     setTimeout(mostrar,2500);
+  }
+  var android=/Android/.test(ua),embutido=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//.test(ua);
+  if(android){
+    setTimeout(function(){
+      if(convite) return;
+      if(embutido){acao.classList.add('ins-oculto');sub.textContent='Para instalar, abra este endere\xe7o no Chrome.'}
+      else{
+        acao.textContent='Ver como';sub.textContent='Pelo menu do navegador.';
+        $('ins-tit').textContent='Instalar no Android';$('ins-subtit').textContent='S\xe3o tr\xeas toques, pelo menu do navegador.';
+        $('ins-passos-ios').classList.add('ins-oculto');$('ins-passos-android').classList.remove('ins-oculto');
+      }
+      mostrar();
+    },3500);
   }
   acao.addEventListener('click',function(){
     if(convite){convite.prompt();convite.userChoice.then(function(){convite=null;barra.classList.add('ins-oculto')});return}
