@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fazendinha Boa Semente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;box-sizing:border-box;
+
+  --sky:#bfe6fb; --sky2:#e9f6fd; --navy:#15397a; --blue:#1f63c6; --blue2:#3d8ae8;
+  --sun:#ffc930; --sun2:#fff1b8; --leaf:#5fae4a; --leaf2:#e4f4dc; --soil:#8a5a3b; --soil2:#b98459;
+  --ink:#1c2a44; --muted:#5b6b86; --card:#ffffff; --line:#d6e4f2; --warm:#ff8a3d; --rose:#e2566e;
+}
+*{box-sizing:border-box}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 420px,#f4f9fd 900px);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding-block:18px 60px;padding-inline:16px;display:grid;gap:16px}
+h1,h2,h3{font-family:"Baloo 2","Nunito",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit}
+.btn{font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:16px;border:0;border-radius:14px;padding:8px 14px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--navy);transition:transform .08s,box-shadow .08s,background .15s}
+.btn:hover{background:var(--blue2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn:focus-visible,.plot:focus-visible,.seed:focus-visible,.lot:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn:disabled{background:#b7c4d6;box-shadow:0 4px 0 #8d9bb0;cursor:not-allowed;transform:none}
+.btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c9951a}
+.btn.sun:hover{background:#ffd75c}
+.btn.soft{background:#fff;color:var(--blue);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.small{font-size:14px;padding:5px 10px;border-radius:10px}
+
+/* topo */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top img.logo{height:64px;width:auto}
+.top .ttl{display:grid;gap:2px}
+.top h1{font-size:clamp(28px,4.6vw,42px);color:var(--navy)}
+.top p{margin:0;color:var(--muted);font-weight:700}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#ffffffee;backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:18px;padding:8px 12px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;box-shadow:0 6px 18px #15397a14}
+.hud .me{display:flex;align-items:center;gap:8px;font-family:"Baloo 2";font-weight:800;color:var(--navy)}
+.hud .me img{width:38px;height:38px;object-fit:cover;object-position:top;border-radius:50%;background:var(--sky);border:2px solid var(--blue)}
+.stat{display:flex;align-items:center;gap:6px;font-family:"Baloo 2";font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.stat svg{width:26px;height:26px}
+.stage{display:grid;gap:3px;min-width:180px;flex:1}
+.stage .lbl{font-size:13px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.stage .lbl b{color:var(--navy)}
+.bar{height:10px;border-radius:99px;background:#e6eef8;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--warm));border-radius:99px;transition:width .5s}
+
+/* guia */
+.guide{display:flex;gap:12px;align-items:flex-end}
+.guide img{width:78px;height:auto;flex:none;filter:drop-shadow(0 4px 6px #15397a33)}
+.bubble{background:#fff;border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;flex:1;min-width:0;box-shadow:0 4px 12px #15397a12}
+.bubble .who{font-family:"Baloo 2";font-weight:800;color:var(--blue);font-size:15px}
+.bubble p{margin:2px 0 0;font-weight:700;max-width:70ch}
+
+/* cena */
+.scene{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px #15397a12}
+.scene svg{display:block;width:100%;height:auto}
+.scene .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;font-weight:800;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.scene .cap b{color:var(--navy);font-family:"Baloo 2";font-size:18px}
+.lot{cursor:pointer}
+.lot:hover rect{fill:#fff8d6}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.bnew{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s ease-out}
+
+/* grade principal */
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:12px;box-shadow:0 6px 18px #15397a0f}
+.panel h2{font-size:24px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.panel .sub{margin:-8px 0 0;color:var(--muted);font-size:14px;font-weight:700}
+
+.seeds{display:flex;gap:8px;flex-wrap:wrap}
+.seed{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px 5px 6px;cursor:pointer;font-weight:800;color:var(--ink)}
+.seed svg{width:30px;height:30px}
+.seed small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.1}
+.seed.on{border-color:var(--blue);background:#eaf3ff;box-shadow:0 0 0 2px var(--blue) inset}
+.seed.lock{opacity:.45;cursor:not-allowed}
+.plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.plot{position:relative;aspect-ratio:1;max-width:100%;border:0;border-radius:16px;background:radial-gradient(circle at 50% 60%,var(--soil2),var(--soil));box-shadow:inset 0 -6px 0 #6b412a,0 3px 0 #d7c3ae;cursor:pointer;display:grid;place-items:center;padding:0;overflow:hidden}
+.plot::before{content:"";position:absolute;inset:14% 12%;background:repeating-linear-gradient(0deg,transparent 0 9px,#00000018 9px 12px);border-radius:10px}
+.plot svg.crop{position:relative;width:62%;height:62%;transition:transform .3s}
+.plot .t{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0008;font-variant-numeric:tabular-nums}
+.plot .ring{position:absolute;inset:5px;border-radius:13px;pointer-events:none}
+.plot.ready{background:radial-gradient(circle at 50% 60%,#c99a6b,var(--soil));box-shadow:inset 0 -6px 0 #6b412a,0 0 0 3px var(--sun),0 3px 0 #d7c3ae}
+.plot.ready svg.crop{animation:wig 1.2s ease-in-out infinite}
+.plot.empty .plus{position:relative;color:#ffffffc0;font-family:"Baloo 2";font-weight:800;font-size:30px}
+@keyframes wig{0%,100%{transform:rotate(-4deg) scale(1.05)}50%{transform:rotate(4deg) scale(1.1)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.barn{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#f5f9fe}
+.item svg{width:30px;height:30px}
+.item .nm{font-weight:800}
+.item .nm small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.item .q{font-family:"Baloo 2";font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.empty-note{color:var(--muted);font-weight:700;font-size:14px;margin:0}
+
+.reqs{display:grid;gap:8px}
+.req{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#fff5f0;border:2px solid #ffd9c4}
+.req .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Baloo 2";font-weight:800;color:#fff;font-size:16px}
+.req p{margin:0;font-size:14px;font-weight:700}
+.req p b{color:var(--navy)}
+.req .gain{font-size:12px;color:var(--rose);font-weight:800}
+
+.builds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.bcard{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;background:#fff}
+.bcard img{width:62px;height:auto;align-self:end}
+.bcard h3{font-size:19px;color:var(--navy)}
+.bcard p{margin:2px 0 6px;font-size:13.5px;color:var(--muted);font-weight:700}
+.bcard .fx{font-size:13px;color:var(--leaf);font-weight:800;margin-bottom:8px}
+.bcard.done{background:var(--leaf2);border-color:#b5dea5}
+.bcard.done .btn{display:none}
+.bcard.done .ok{display:inline-block}
+.bcard .ok{display:none;font-family:"Baloo 2";font-weight:800;color:#2e7d32}
+.bcard.lock{opacity:.55}
+.bcard.lock img{filter:grayscale(1) brightness(1.1)}
+
+.council{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.saint{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center;display:grid;gap:4px;justify-items:center;cursor:pointer}
+.saint img{height:104px;width:auto}
+.saint b{font-family:"Baloo 2";font-size:14px;color:var(--navy);line-height:1.1}
+.saint small{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.2}
+.saint.lock{cursor:default}
+.saint.lock img{filter:brightness(0) opacity(.18)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:#15397a66;display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border-radius:24px;max-width:560px;width:100%;max-height:calc(100% - 20px);overflow:auto;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:end;box-shadow:0 20px 50px #15397a55;animation:pop .35s ease-out}
+.mbox img.big{width:130px;height:auto}
+.mbox .mt{display:grid;gap:6px}
+.mbox .kick{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--warm)}
+.mbox h2{font-size:28px;color:var(--navy)}
+.mbox p{margin:0;font-weight:700}
+.mbox .quote{background:var(--sun2);border-radius:12px;padding:8px 10px;font-size:14.5px}
+.mbox .fx{color:#2e7d32;font-weight:800;font-size:14.5px}
+.mbox .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mbox.choose{grid-template-columns:1fr;text-align:center}
+.pick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.pick button{background:var(--sky2);border:3px solid var(--line);border-radius:20px;padding:10px 14px;cursor:pointer;display:grid;justify-items:center;gap:4px;font-family:"Baloo 2";font-weight:800;font-size:20px;color:var(--navy)}
+.pick button:hover,.pick button:focus-visible{border-color:var(--blue);outline:none;background:#eaf3ff}
+.pick img{height:170px;width:auto}
+@media (max-width:520px){.mbox{grid-template-columns:1fr;text-align:left}.mbox img.big{width:96px}}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;z-index:60;box-shadow:0 8px 24px #0004;max-width:calc(100% - 32px);text-align:center;transition:opacity .3s}
+.toast.hide{opacity:0;pointer-events:none}
+.float{position:fixed;pointer-events:none;font-family:"Baloo 2";font-weight:800;font-size:20px;z-index:40;animation:up 1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.quiz{grid-template-columns:auto 1fr}
+.quiz .qimg{width:96px;height:auto;align-self:start}
+.qopts{display:grid;gap:8px;grid-column:1/-1}
+.qopt{text-align:left;background:#f3f8ff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);font-size:17px}
+.qopt:hover{background:#e3efff}
+.qopt.right{background:#dff3d6;border-color:#5fae4a;box-shadow:0 4px 0 #5fae4a}
+.qopt.wrong{background:#ffe1e6;border-color:#e2566e;box-shadow:0 4px 0 #e2566e}
+.qfb{grid-column:1/-1;border-radius:14px;padding:10px 12px;background:#eef8e9;font-weight:700}
+.qfb.bad{background:#fff0f2}
+.qdots{display:flex;gap:6px}
+.qdots i{width:12px;height:12px;border-radius:50%;background:#e6eef8;display:block}
+.qdots i.ok{background:#5fae4a}.qdots i.no{background:#e2566e}
+.bell{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bell svg{width:22px;height:22px}
+.bell.ready svg{animation:wig 1s ease-in-out infinite}
+.guide{flex-wrap:wrap}
+.guide .bubble{min-width:220px}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.up{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:4px;background:#fffdf5}
+.up h3{font-size:18px;color:var(--soil)}
+.up p{margin:0;font-size:13.5px;color:var(--muted);font-weight:700}
+.up.done{background:var(--leaf2);border-color:#b5dea5}
+.up .ok{font-family:"Baloo 2";font-weight:800;color:#2e7d32}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.tab{flex:none;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:16px;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:6px 14px;cursor:pointer;position:relative}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tab .dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:99px;background:var(--rose);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+[data-panel][data-off]{display:none!important}
+footer{color:var(--muted);font-size:13px;font-weight:700;display:grid;gap:4px}
+footer p{margin:0;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="ttl">
+      <h1>Fazendinha Boa Semente</h1>
+      <p>Plante, colha, responda aos desafios da fé e ajude a Vila Boa Semente a crescer com os santos amigos.</p>
+    </div>
+  </div>
+
+  <div class="hud" id="hud">
+    <span class="me"><img id="meImg" alt=""><span id="meName">Carlo</span></span>
+    <span class="stat" title="Moedas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc930" stroke="#c9951a" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c9951a" stroke-width="1.6"/></svg><span id="coins">0</span></span>
+    <span class="stat" title="Alegria da comunidade"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.7-8 11-8 11z" fill="#e2566e" stroke="#b33a50" stroke-width="1.6"/></svg><span id="joy">0</span></span>
+    <span class="stage"><span class="lbl"><b id="stageName">Sítio</b><span id="stageNext"></span></span><span class="bar"><i id="stageBar"></i></span></span>
+  </div>
+
+  <div class="guide">
+    <img id="guideImg" alt="">
+    <div class="bubble"><div class="who" id="guideWho">São José</div><p id="guideText"></p></div>
+    <button class="btn sun bell" id="bellBtn"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z" fill="#fff" stroke="#15397a" stroke-width="1.8"/><circle cx="12" cy="19.5" r="2" fill="#15397a"/></svg><span id="bellTxt">Desafio da fé</span></button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Partes do jogo">
+    <button class="tab" role="tab" data-tab="roca" aria-selected="true">Roça e feira<span class="dot" id="dot-roca" hidden></span></button>
+    <button class="tab" role="tab" data-tab="vila" aria-selected="false">A vila</button>
+    <button class="tab" role="tab" data-tab="obras" aria-selected="false">Obras<span class="dot" id="dot-obras" hidden></span></button>
+    <button class="tab" role="tab" data-tab="fazenda" aria-selected="false">Fazenda<span class="dot" id="dot-fazenda" hidden></span></button>
+    <button class="tab" role="tab" data-tab="santos" aria-selected="false">Santos amigos</button>
+  </nav>
+
+  <section class="scene" data-panel="vila" aria-label="A Vila Boa Semente">
+    <div id="town"></div>
+    <div class="cap"><b id="townName">Vila Boa Semente</b><span id="townInfo"></span></div>
+  </section>
+
+  <div class="grid" data-panel="roca">
+    <section class="panel" aria-labelledby="h-roca">
+      <h2 id="h-roca">A roça</h2>
+      <p class="sub">Escolha a semente e toque num canteiro vazio. Quando brilhar, toque de novo para colher.</p>
+      <div class="seeds" id="seeds"></div>
+      <div class="plots" id="plots"></div>
+      <div class="row">
+        <button class="btn sun small" id="plantAll">Plantar nos vazios</button>
+        <button class="btn soft small" id="harvestAll">Colher tudo que está pronto</button>
+      </div>
+    </section>
+
+    <div style="display:grid;gap:16px">
+      <section class="panel" aria-labelledby="h-celeiro">
+        <h2 id="h-celeiro">Celeiro e feira</h2>
+        <p class="sub">Venda na feira para juntar moedas, ou guarde para doar.</p>
+        <div class="barn" id="barn"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-ped">
+        <h2 id="h-ped">Pedidos dos vizinhos</h2>
+        <p class="sub">Doar faz a alegria da comunidade crescer, e a vila cresce junto.</p>
+        <div class="reqs" id="reqs"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" data-panel="fazenda" aria-labelledby="h-melh">
+    <h2 id="h-melh">Melhorias da fazenda</h2>
+    <p class="sub">Use as moedas dos desafios e da feira para deixar a roça mais forte.</p>
+    <div class="ups" id="ups"></div>
+  </section>
+
+  <section class="panel" data-panel="obras" aria-labelledby="h-obras">
+    <h2 id="h-obras">Obras da comunidade</h2>
+    <p class="sub">Cada obra recebe um santo amigo. Antes de construir, ele faz um desafio: acerte 2 de 3 perguntas. Cada acerto ainda vale moedas!</p>
+    <div class="builds" id="builds"></div>
+  </section>
+
+  <section class="panel" data-panel="santos" aria-labelledby="h-bal">
+    <h2 id="h-bal">Roda dos santos amigos</h2>
+    <p class="sub">Toque em um santo que já chegou para ouvir de novo o que ele ensina.</p>
+    <div class="council" id="council"></div>
+  </section>
+
+  <footer>
+    <p>Personagens inspirados em santos da Igreja. Espaço da Família.</p>
+    <p>O progresso fica salvo neste navegador, e as plantas continuam crescendo enquanto você está fora. <button class="btn soft small" id="reset">Recomeçar do zero</button></p>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+/* Avatares provisórios em SVG (até os desenhos definitivos no estilo da Turma).
+   Para trocar por desenho pronto: window.__IMG = {carlo:"url", ...} antes do jogo. */
+const AV = {
+  carlo:     {skin:"#f2c9a5", hair:"#3a2a20", style:"curly", robe:"#d8322f", legs:"#2f4a7a", item:"mochila", halo:1},
+  teresinha: {skin:"#f6d3b6", veil:"#2b2622", robe:"#7a5236", mantle:"#f7f0df", item:"rosas", halo:1},
+  batista:   {skin:"#d9a577", hair:"#4a3020", style:"long", beard:"#4a3020", robe:"#b98a52", item:"concha", halo:1},
+  jose:      {skin:"#e3b48c", hair:"#5a4030", style:"short", beard:"#5a4030", robe:"#8a6a48", mantle:"#c9a468", item:"lirio", halo:1},
+  nsra:      {skin:"#f3cfae", veil:"#2f66c4", robe:"#ffffff", mantle:"#2f66c4", halo:1},
+  dombosco:  {skin:"#f0c8a3", hair:"#2e2620", style:"short", robe:"#26262b", collar:1, halo:1},
+  pio:       {skin:"#eec3a0", hair:"#8f8a84", style:"short", beard:"#b9b4ad", robe:"#6f4a30", cord:1, halo:1},
+  teresa:    {skin:"#f1cba9", veil:"#2b2622", robe:"#6b4630", mantle:"#f7f0df", item:"livro", halo:1},
+  jp2:       {skin:"#f3d0b3", hair:"#e9e6e0", style:"short", cap:"#ffffff", robe:"#ffffff", sash:"#f2efe6", item:"cruz", halo:1},
+  luis:      {skin:"#efc7a4", hair:"#4b3a2c", style:"short", robe:"#26262b", collar:1, item:"cruz", halo:1},
+  bento:     {skin:"#eec6a2", hair:"#b9b4ad", style:"short", beard:"#d0ccc6", robe:"#232327", hood:"#232327", item:"livro", halo:1},
+  francisco: {skin:"#e8bd96", hair:"#5a4030", style:"tonsure", beard:"#5a4030", robe:"#8a6240", cord:1, item:"passaro", halo:1},
+  antonio:   {skin:"#efc6a2", hair:"#4a3526", style:"tonsure", robe:"#7d5838", cord:1, item:"pao", halo:1},
+  bernadette:{skin:"#f4d0b2", veil:"#f4efe4", robe:"#4d6fa8", sash:"#e9e2d2", item:"terco", halo:1},
+  fatima:    {skin:"#eac09a", veil:"#c94a3c", robe:"#5d7d4a", sash:"#e9d9b0", item:"terco", halo:1},
+  juandiego: {skin:"#c98f62", hair:"#231a14", style:"short", robe:"#efe6cf", mantle:"#e3d6b4", item:"rosas", halo:1},
+  aparecida: {skin:"#6b4630", veil:"#1f3f8f", robe:"#1f3f8f", mantle:"#1f3f8f", crown:1, halo:1},
+  dulce:     {skin:"#f2cdac", veil:"#3b5fa8", robe:"#fbfaf6", sash:"#dfe8f5", item:"pao", halo:1},
+  calcuta:   {skin:"#e0b48e", veil:"#ffffff", stripe:"#2f66c4", robe:"#ffffff", item:"coracao", halo:1}
+};
+function avatarSVG(id){
+  const a = AV[id] || AV.carlo, sk = a.skin;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200">`;
+  if (a.halo) s += `<circle cx="60" cy="52" r="44" fill="#ffd95a" opacity=".45"/><circle cx="60" cy="52" r="44" fill="none" stroke="#e0a81c" stroke-width="2.5"/>`;
+  // manto atrás
+  if (a.mantle) s += `<path d="M22 196 Q18 120 40 92 H80 Q102 120 98 196z" fill="${a.mantle}" stroke="#00000022" stroke-width="1.5"/>`;
+  // pernas (só para roupa curta)
+  if (a.legs) s += `<rect x="44" y="150" width="13" height="42" rx="5" fill="${a.legs}"/><rect x="63" y="150" width="13" height="42" rx="5" fill="${a.legs}"/><ellipse cx="50" cy="193" rx="10" ry="5" fill="#3a2a20"/><ellipse cx="70" cy="193" rx="10" ry="5" fill="#3a2a20"/>`;
+  // corpo
+  s += a.legs
+    ? `<path d="M36 158 Q32 104 46 94 H74 Q88 104 84 158z" fill="${a.robe}" stroke="#00000026" stroke-width="1.5"/>`
+    : `<path d="M30 196 Q28 112 46 94 H74 Q92 112 90 196z" fill="${a.robe}" stroke="#00000026" stroke-width="1.5"/>`;
+  if (a.sash) s += `<path d="M44 98 Q60 112 76 98 L80 140 Q60 150 40 140z" fill="${a.sash}" opacity=".9"/>`;
+  if (a.cord) s += `<path d="M36 140 Q60 150 84 140" stroke="#f4ecd8" stroke-width="3.5" fill="none"/><path d="M70 144 v30" stroke="#f4ecd8" stroke-width="3"/>`;
+  if (a.collar) s += `<rect x="52" y="92" width="16" height="7" rx="2" fill="#fff"/>`;
+  // braços e mãos
+  s += `<path d="M38 104 Q24 126 34 146" stroke="${a.mantle||a.robe}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M82 104 Q96 126 86 146" stroke="${a.mantle||a.robe}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="34" cy="148" r="7" fill="${sk}"/><circle cx="86" cy="148" r="7" fill="${sk}"/>`;
+  // capuz atrás da cabeça
+  if (a.hood) s += `<path d="M30 92 Q28 60 60 58 Q92 60 90 92 Q60 104 30 92z" fill="${a.hood}"/>`;
+  // véu atrás
+  if (a.veil) s += `<path d="M24 120 Q16 30 60 18 Q104 30 96 120 Q84 100 82 70 H38 Q36 100 24 120z" fill="${a.veil}" stroke="#00000022" stroke-width="1.5"/>`;
+  if (a.style==="long") s += `<path d="M30 96 Q20 30 60 20 Q100 30 90 96 Q84 70 60 66 Q36 70 30 96z" fill="${a.hair}"/>`;
+  // cabeça
+  s += `<circle cx="60" cy="56" r="30" fill="${sk}" stroke="#00000020" stroke-width="1.5"/>`;
+  // cabelo
+  if (a.style==="short") s += `<path d="M31 52 Q30 22 60 22 Q90 22 89 52 Q80 34 60 34 Q40 34 31 52z" fill="${a.hair}"/>`;
+  if (a.style==="long") s += `<path d="M31 54 Q30 22 60 22 Q90 22 89 54 Q78 36 60 36 Q42 36 31 54z" fill="${a.hair}"/>`;
+  if (a.style==="curly") s += [[38,34],[48,26],[60,23],[72,26],[82,34],[33,46],[87,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="${a.hair}"/>`).join("");
+  if (a.style==="tonsure") s += `<path d="M30 56 Q26 34 40 28 Q38 44 44 50z" fill="${a.hair}"/><path d="M90 56 Q94 34 80 28 Q82 44 76 50z" fill="${a.hair}"/><path d="M40 28 Q60 16 80 28 Q60 24 40 28z" fill="${a.hair}"/>`;
+  if (a.veil) s += `<path d="M31 54 Q30 26 60 24 Q90 26 89 54 Q80 38 60 38 Q40 38 31 54z" fill="${a.veil}"/>` + (a.veil!=="#ffffff" && a.veil!=="#f4efe4" && !a.crown && !a.stripe ? `<path d="M34 50 Q60 34 86 50" stroke="#fff" stroke-width="4" fill="none"/>` : "");
+  if (a.stripe) s += `<path d="M30 58 Q30 30 60 27 Q90 30 90 58" stroke="${a.stripe}" stroke-width="3" fill="none"/><path d="M27 66 Q26 26 60 22" stroke="${a.stripe}" stroke-width="2" fill="none"/>`;
+  if (a.cap) s += `<path d="M40 30 Q60 14 80 30 Q60 24 40 30z" fill="${a.cap}" stroke="#c9c4ba" stroke-width="1.5"/>`;
+  if (a.crown) s += `<path d="M42 26 L46 8 L53 20 L60 4 L67 20 L74 8 L78 26z" fill="#ffc930" stroke="#c9951a" stroke-width="1.5"/>`;
+  // rosto
+  s += `<circle cx="49" cy="58" r="3.4" fill="#2a2018"/><circle cx="71" cy="58" r="3.4" fill="#2a2018"/><circle cx="50" cy="57" r="1" fill="#fff"/><circle cx="72" cy="57" r="1" fill="#fff"/>`;
+  s += `<circle cx="42" cy="67" r="5" fill="#f08a7a" opacity=".45"/><circle cx="78" cy="67" r="5" fill="#f08a7a" opacity=".45"/>`;
+  if (a.beard) s += `<path d="M34 64 Q36 94 60 96 Q84 94 86 64 Q78 78 60 78 Q42 78 34 64z" fill="${a.beard}"/><path d="M52 72 Q60 78 68 72" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  else s += `<path d="M51 70 Q60 78 69 70" stroke="#8a3b2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  // objeto na mão
+  const it = a.item;
+  if (it==="mochila") s += `<path d="M44 96 L40 130M76 96 L80 130" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/>`;
+  if (it==="rosas") s += [[78,140,"#e2566e"],[90,138,"#f08aa0"],[84,130,"#d43b58"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#ffffff55"/>`).join("") + `<path d="M84 146 v16" stroke="#4c9a3a" stroke-width="3"/>`;
+  if (it==="concha") s += `<path d="M76 150 Q86 132 96 150 Q86 158 76 150z" fill="#fbefd9" stroke="#b9975c" stroke-width="1.5"/><path d="M86 136 v18M81 140 l5 14M91 140 l-5 14" stroke="#b9975c" stroke-width="1"/>`;
+  if (it==="lirio") s += `<path d="M88 150 V104" stroke="#4c9a3a" stroke-width="3"/><path d="M88 106 Q78 92 82 82 Q88 90 88 98 Q88 90 94 82 Q98 92 88 106z" fill="#fff" stroke="#d9d2c0" stroke-width="1.2"/><circle cx="88" cy="96" r="2.4" fill="#ffc930"/>`;
+  if (it==="livro") s += `<rect x="74" y="134" width="24" height="30" rx="3" fill="#a8332e" stroke="#6b1d1a" stroke-width="1.5"/><path d="M86 141 v14M80 147 h12" stroke="#ffd95a" stroke-width="2.4"/>`;
+  if (it==="cruz") s += `<path d="M88 162 V104M76 118 H100" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/>`;
+  if (it==="passaro") s += `<ellipse cx="88" cy="136" rx="9" ry="6.5" fill="#fff" stroke="#b9b4ad"/><circle cx="95" cy="131" r="4.5" fill="#fff" stroke="#b9b4ad"/><path d="M99 131 l5 1.5 -5 1.5z" fill="#f2a12e"/><circle cx="96" cy="130" r="1" fill="#222"/>`;
+  if (it==="pao") s += `<ellipse cx="88" cy="142" rx="13" ry="8" fill="#d9a05b" stroke="#9a6a30" stroke-width="1.5"/><path d="M80 139 l4 5M86 137 l4 6M92 138 l4 5" stroke="#9a6a30" stroke-width="1.5"/>`;
+  if (it==="terco") s += [0,1,2,3,4,5,6].map(i=>`<circle cx="${80+Math.sin(i*0.9)*7}" cy="${150+i*5}" r="2.3" fill="#5b3b24"/>`).join("") + `<path d="M80 186 v10M76 190 h8" stroke="#5b3b24" stroke-width="2.2"/>`;
+  if (it==="coracao") s += `<path d="M88 152 s-12-8-12-16a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 16-12 16z" fill="#e2566e" stroke="#b33a50" stroke-width="1.3"/>`;
+  return s + `</svg>`;
+}
+const __avCache = {};
+const DESENHOS = "carlo teresinha batista jose nsra dombosco pio teresa jp2 luis bento francisco antonio bernadette fatima juandiego aparecida dulce calcuta".split(" ");
+const IMG = n => (window.__IMG && window.__IMG[n]) || (DESENHOS.includes(n) ? "../img/w/" + n + ".webp" : (__avCache[n] = __avCache[n] || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSVG(n)))));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Dados ---------- */
+const CROPS = {
+  milho:    {nm:"Milho",    seed:3,  time:20,  price:7,  stage:0},
+  feijao:   {nm:"Feijão",   seed:5,  time:35,  price:12, stage:0},
+  mandioca: {nm:"Mandioca", seed:8,  time:60,  price:20, stage:1},
+  abobora:  {nm:"Abóbora",  seed:10, time:80,  price:27, stage:2},
+  cafe:     {nm:"Café",     seed:14, time:110, price:40, stage:3},
+  ovos:     {nm:"Ovos",     seed:0,  time:0,   price:6,  stage:99}
+};
+const UPS = [
+  {id:"regador", nm:"Regador de lata", cost:35, desc:"Rega na medida certa: as plantas crescem 15% mais rápido."},
+  {id:"galinheiro", nm:"Galinheiro", cost:60, desc:"As galinhas botam 1 ovo a cada 25 segundos, direto no celeiro."},
+  {id:"carroca", nm:"Carroça da feira", cost:90, desc:"Leva mais produtos à feira: tudo é vendido 10% mais caro."},
+  {id:"cerca", nm:"Cerca e porteira", cost:120, desc:"Protege a roça e abre espaço para 2 canteiros novos."}
+];
+const ICON = {
+  milho:`<svg viewBox="0 0 40 40" class="crop"><path d="M20 36c-6-4-9-10-9-16 3 2 6 5 9 10z" fill="#5fae4a"/><path d="M20 36c6-4 9-10 9-16-3 2-6 5-9 10z" fill="#4c9a3a"/><ellipse cx="20" cy="17" rx="6" ry="12" fill="#ffcf3a" stroke="#d9a21c" stroke-width="1.5"/><path d="M16 11h8M15 16h10M15 21h10M16 26h8" stroke="#e0ab22" stroke-width="1.4"/><path d="M20 5c-1-2 1-3 2-2" stroke="#b5813a" stroke-width="1.5" fill="none"/></svg>`,
+  feijao:`<svg viewBox="0 0 40 40" class="crop"><path d="M8 30c4-14 14-22 26-24-2 12-10 22-24 26z" fill="#6fbf4f" stroke="#3f8a2f" stroke-width="1.5"/><ellipse cx="15" cy="26" rx="3.4" ry="2.6" fill="#7a3b22"/><ellipse cx="21" cy="20" rx="3.4" ry="2.6" fill="#7a3b22"/><ellipse cx="27" cy="13" rx="3.4" ry="2.6" fill="#7a3b22"/></svg>`,
+  mandioca:`<svg viewBox="0 0 40 40" class="crop"><path d="M20 14l-8-9M20 14l0-11M20 14l8-9" stroke="#4c9a3a" stroke-width="3" stroke-linecap="round"/><path d="M16 14c-4 8-3 16 1 22 3-6 4-14 1-22z" fill="#a8683e" stroke="#7a4a2a" stroke-width="1.4"/><path d="M22 14c5 7 6 14 3 21-4-5-6-13-5-21z" fill="#b97a4c" stroke="#7a4a2a" stroke-width="1.4"/></svg>`,
+  abobora:`<svg viewBox="0 0 40 40" class="crop"><path d="M20 10c0-4 3-6 5-6" stroke="#4c9a3a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="23" rx="15" ry="12" fill="#ff9a2e" stroke="#d06c12" stroke-width="1.6"/><path d="M20 11c-5 3-5 21 0 24M20 11c5 3 5 21 0 24M12 13c-5 4-5 16 0 20M28 13c5 4 5 16 0 20" stroke="#d06c12" stroke-width="1.4" fill="none"/></svg>`,
+  ovos:`<svg viewBox="0 0 40 40" class="crop"><path d="M6 26h28l-3 9H9z" fill="#c98b56" stroke="#8a5a3b" stroke-width="1.5"/><ellipse cx="14" cy="22" rx="5" ry="6.5" fill="#fff8ec" stroke="#d8c3a0"/><ellipse cx="22" cy="20" rx="5" ry="6.5" fill="#fff" stroke="#d8c3a0"/><ellipse cx="28" cy="23" rx="4.5" ry="6" fill="#fbe9d0" stroke="#d8c3a0"/></svg>`,
+  cafe:`<svg viewBox="0 0 40 40" class="crop"><path d="M20 36V6" stroke="#6b4a2a" stroke-width="2.4"/><path d="M20 12c-6-4-11-2-12 1 5 2 9 1 12-1zM20 20c6-4 11-2 12 1-5 2-9 1-12-1z" fill="#3f8a2f"/><circle cx="15" cy="24" r="3.6" fill="#d8322f"/><circle cx="23" cy="27" r="3.6" fill="#c42a27"/><circle cx="17" cy="31" r="3.6" fill="#e04541"/><circle cx="24" cy="14" r="3.2" fill="#d8322f"/></svg>`
+};
+const SPROUT = `<svg viewBox="0 0 40 40" class="crop"><path d="M20 34V20" stroke="#4c9a3a" stroke-width="3" stroke-linecap="round"/><path d="M20 22c-2-6-8-8-11-6 2 5 7 7 11 6zM20 20c2-6 8-8 11-6-2 5-7 7-11 6z" fill="#6fc04f"/></svg>`;
+const SEEDS = `<svg viewBox="0 0 40 40" class="crop"><circle cx="14" cy="24" r="2.6" fill="#f2d7a8"/><circle cx="21" cy="21" r="2.6" fill="#f2d7a8"/><circle cx="27" cy="26" r="2.6" fill="#f2d7a8"/></svg>`;
+
+const STAGES = [
+  {nm:"Sítio",        joy:0,   unlock:"sementes de milho e feijão"},
+  {nm:"Povoado",      joy:25,  unlock:"sementes de mandioca e as obras da Capela e da Escola"},
+  {nm:"Vila",         joy:70,  unlock:"sementes de abóbora, 3 canteiros novos e as obras do Posto e da Biblioteca"},
+  {nm:"Cidadezinha",  joy:140, unlock:"sementes de café e as obras da Praça e do Cruzeiro"}
+];
+
+const SAINTS = {
+  batista:{nm:"São João Batista", img:IMG("batista"), tag:"Mestre da água"},
+  jose:   {nm:"São José",         img:IMG("jose"),    tag:"Mestre do trabalho"},
+  nsra:   {nm:"Nossa Senhora",    img:IMG("nsra"),    tag:"Mãe da comunidade"},
+  dombosco:{nm:"São João Bosco",  img:IMG("dombosco"),tag:"Mestre da educação"},
+  pio:    {nm:"São Padre Pio",    img:IMG("pio"),     tag:"Mestre do cuidado"},
+  teresa: {nm:"Santa Teresa d’Ávila", img:IMG("teresa"), tag:"Mestra da oração e da leitura"},
+  jp2:    {nm:"São João Paulo II",img:IMG("jp2"),     tag:"Mestre da família"},
+  luis:   {nm:"São Luís Maria de Montfort", img:IMG("luis"), tag:"Mestre da missão"}
+};
+
+const BUILDS = [
+  {id:"poco", nm:"Poço comunitário", saint:"batista", cost:40, joy:8, stage:0,
+   desc:"Água limpa para as famílias e para a roça.", fx:"As plantas crescem 25% mais rápido.",
+   talk:"Eu batizava o povo nas águas do rio Jordão e chamava todos para preparar o caminho do Senhor. Água limpa é vida: agora ninguém da vila precisa andar longe para buscar água.",
+   quote:"“Preparai o caminho do Senhor.” (Mt 3,3)"},
+  {id:"oficina", nm:"Oficina do carpinteiro", saint:"jose", cost:70, joy:8, stage:0,
+   desc:"Ferramentas e madeira para quem trabalha.", fx:"Ganha 3 canteiros novos na roça.",
+   talk:"Fui carpinteiro em Nazaré e cuidei de Jesus e de Maria com o trabalho das minhas mãos. Trabalho bem-feito sustenta a família e ajuda o vizinho.",
+   quote:"“Não é ele o filho do carpinteiro?” (Mt 13,55)"},
+  {id:"capela", nm:"Capela", saint:"nsra", cost:130, joy:15, stage:1,
+   desc:"Um lugar para rezar e reunir a comunidade.", fx:"Cada doação traz 50% mais alegria.",
+   talk:"Em Caná, quando faltou vinho na festa, pedi ajuda ao meu Filho e disse aos serventes para confiar Nele. Quem reza junto aprende a cuidar junto.",
+   quote:"“Fazei tudo o que ele vos disser.” (Jo 2,5)"},
+  {id:"escola", nm:"Escola", saint:"dombosco", cost:180, joy:18, stage:1,
+   desc:"Salas de aula e um pátio para brincar.", fx:"A feira paga 20% a mais: quem estuda aprende a produzir e vender melhor.",
+   talk:"Em Turim, abri um oratório para os meninos que não tinham para onde ir. Eu educava com razão, religião e bondade, e dizia que é possível ser feliz e santo ao mesmo tempo.",
+   quote:"“Basta que sejais jovens para que eu vos ame muito.” (São João Bosco)"},
+  {id:"posto", nm:"Posto de saúde", saint:"pio", cost:250, joy:20, stage:2,
+   desc:"Cuidado para os doentes e para os idosos.", fx:"Mutirão: os vizinhos colhem sozinhos o que estiver pronto.",
+   talk:"Em San Giovanni Rotondo, ajudei a construir um hospital chamado Casa Alívio do Sofrimento. Cuidar de quem está doente é cuidar do próprio Jesus.",
+   quote:"“Reze, espere e não se preocupe.” (São Padre Pio)"},
+  {id:"biblioteca", nm:"Biblioteca", saint:"teresa", cost:320, joy:22, stage:2,
+   desc:"Livros para todas as idades.", fx:"A alegria das doações dobra de novo nos pedidos grandes (4 ou mais).",
+   talk:"Escrevi livros para ensinar a rezar, como o Castelo Interior. Ler e rezar abrem janelas dentro da gente, e quem aprende pode ensinar o irmão.",
+   quote:"“Só Deus basta.” (Santa Teresa d’Ávila)"},
+  {id:"praca", nm:"Praça com coreto", saint:"jp2", cost:420, joy:28, stage:3,
+   desc:"Bancos, árvores e música para as famílias.", fx:"Feira de domingo: a vila ganha moedas sozinha, sem parar.",
+   talk:"Viajei o mundo inteiro para encontrar as famílias e os jovens. Uma praça cheia de famílias é sinal de que a cidade tem coração.",
+   quote:"“Não tenhais medo! Abri, ou melhor, escancarai as portas a Cristo!” (São João Paulo II, 1978)"},
+  {id:"cruzeiro", nm:"Cruzeiro no morro", saint:"luis", cost:550, joy:35, stage:3,
+   desc:"Uma grande cruz no alto, feita com a ajuda de todos.", fx:"Termina a história com a Festa da Colheita!",
+   talk:"Na França, ergui com o povo um grande calvário em Pontchâteau, e cada um ajudou como pôde. Eu ensinava a ir a Jesus por Maria.",
+   quote:"“Foi pela Santíssima Virgem Maria que Jesus Cristo veio ao mundo, e é também por ela que Ele deve reinar no mundo.” (São Luís Maria de Montfort, Tratado da Verdadeira Devoção, n. 1)"}
+];
+
+/* ---------- Desafios da fé ---------- */
+// o[0] é sempre a resposta certa; as opções são embaralhadas na tela
+const FAITH = {
+  batista:[
+    {q:"Quem batizou Jesus no rio Jordão?", o:["São João Batista","São Pedro","São José"], e:"Foi João Batista, que preparava o povo para a chegada de Jesus (Mt 3,13-17)."},
+    {q:"Em qual rio Jesus foi batizado?", o:["Rio Jordão","Rio Nilo","Rio São Francisco"], e:"Jesus foi batizado no rio Jordão."},
+    {q:"Em que dia a Igreja celebra o nascimento de São João Batista?", o:["24 de junho","25 de dezembro","19 de março"], e:"No dia 24 de junho, bem na época das festas juninas!"}
+  ],
+  jose:[
+    {q:"Qual era a profissão de São José?", o:["Carpinteiro","Pescador","Pastor"], e:"São José era carpinteiro e ensinou esse trabalho a Jesus."},
+    {q:"Em que dia celebramos a solenidade de São José?", o:["19 de março","12 de outubro","1º de novembro"], e:"Dia 19 de março. E em 1º de maio celebramos São José Operário."},
+    {q:"São José foi escolhido por Deus para cuidar de quem?", o:["De Jesus e de Maria","Dos apóstolos","Do Templo de Jerusalém"], e:"Ele foi o esposo de Maria e o protetor de Jesus na Sagrada Família."}
+  ],
+  nsra:[
+    {q:"Em que festa Jesus fez o seu primeiro milagre, a pedido de Maria?", o:["Num casamento em Caná","Na Páscoa em Jerusalém","No Templo, aos 12 anos"], e:"Nas bodas de Caná, Jesus transformou água em vinho (Jo 2,1-11)."},
+    {q:"Qual é a padroeira do Brasil?", o:["Nossa Senhora Aparecida","Nossa Senhora de Fátima","Nossa Senhora de Lourdes"], e:"Nossa Senhora da Conceição Aparecida, celebrada no dia 12 de outubro."},
+    {q:"Qual anjo levou a Maria a notícia de que ela seria a mãe de Jesus?", o:["Gabriel","Rafael","Miguel"], e:"Foi o anjo Gabriel (Lc 1,26-38). A Ave-Maria começa com a saudação dele."}
+  ],
+  dombosco:[
+    {q:"Dom Bosco é conhecido como pai e mestre de quem?", o:["Da juventude","Dos marinheiros","Dos agricultores"], e:"São João Paulo II o chamou de Pai e Mestre da Juventude."},
+    {q:"Qual família religiosa Dom Bosco fundou?", o:["Os Salesianos","Os Franciscanos","Os Jesuítas"], e:"Ele fundou os Salesianos, em homenagem a São Francisco de Sales."},
+    {q:"Em que país viveu Dom Bosco?", o:["Itália","Portugal","Brasil"], e:"Na Itália, em Turim, onde abriu o seu oratório para os meninos."}
+  ],
+  pio:[
+    {q:"Padre Pio era frade de qual ordem?", o:["Capuchinhos","Beneditinos","Dominicanos"], e:"Ele era frade capuchinho, da família de São Francisco de Assis."},
+    {q:"Em que país viveu Padre Pio?", o:["Itália","Espanha","França"], e:"Na Itália, em San Giovanni Rotondo."},
+    {q:"Em que dia a Igreja celebra São Padre Pio?", o:["23 de setembro","13 de maio","31 de janeiro"], e:"No dia 23 de setembro."}
+  ],
+  teresa:[
+    {q:"Santa Teresa d’Ávila nasceu em qual país?", o:["Espanha","Itália","Polônia"], e:"Ela nasceu em Ávila, na Espanha, em 1515."},
+    {q:"Em 1970, Santa Teresa foi a primeira mulher a receber qual título?", o:["Doutora da Igreja","Rainha da Espanha","Prefeita de Ávila"], e:"Ela foi a primeira mulher proclamada Doutora da Igreja, pelo Papa Paulo VI."},
+    {q:"Santa Teresa reformou qual ordem religiosa?", o:["O Carmelo","Os Franciscanos","Os Salesianos"], e:"Ela reformou o Carmelo e fundou vários mosteiros."}
+  ],
+  jp2:[
+    {q:"São João Paulo II nasceu em qual país?", o:["Polônia","Itália","Brasil"], e:"Na Polônia. Seu nome era Karol Wojtyła."},
+    {q:"Que grande encontro de jovens São João Paulo II criou?", o:["A Jornada Mundial da Juventude","O Carnaval","As Olimpíadas"], e:"A Jornada Mundial da Juventude, que reúne jovens do mundo todo."},
+    {q:"Em que dia celebramos São João Paulo II?", o:["22 de outubro","2 de novembro","24 de junho"], e:"No dia 22 de outubro, data do início do seu pontificado, em 1978."}
+  ],
+  luis:[
+    {q:"São Luís Maria de Montfort nasceu em qual país?", o:["França","Alemanha","Portugal"], e:"Ele nasceu na França, em 1673, e foi missionário pelas cidades do interior."},
+    {q:"Montfort ensinava que o caminho mais seguro para chegar a Jesus é por meio de quem?", o:["De Maria","Dos anjos","Dos reis"], e:"Ele ensinava a ir a Jesus por Maria."},
+    {q:"Quantos sacramentos a Igreja Católica tem?", o:["7","3","12"], e:"São 7: Batismo, Confirmação, Eucaristia, Penitência, Unção dos Enfermos, Ordem e Matrimônio."}
+  ],
+  geral:[
+    {q:"Quantos apóstolos Jesus escolheu?", o:["12","7","40"], e:"Jesus escolheu 12 apóstolos."},
+    {q:"Em qual cidade Jesus nasceu?", o:["Belém","Nazaré","Roma"], e:"Jesus nasceu em Belém. Ele cresceu em Nazaré."},
+    {q:"Qual é o primeiro livro da Bíblia?", o:["Gênesis","Apocalipse","Salmos"], e:"Gênesis, que conta a criação do mundo."},
+    {q:"Quantos Evangelhos existem na Bíblia?", o:["4","2","10"], e:"São 4: Mateus, Marcos, Lucas e João."},
+    {q:"Na parábola do semeador, onde a semente deu muito fruto?", o:["Na terra boa","Entre as pedras","No meio dos espinhos"], e:"Na terra boa! Jesus fala do coração que escuta a Palavra, a compreende e dá fruto (Mt 13,23)."},
+    {q:"Em Pentecostes, quem desceu sobre os apóstolos?", o:["O Espírito Santo","Um anjo","Moisés"], e:"O Espírito Santo desceu sobre os apóstolos reunidos com Maria (At 1,14; 2,1-4)."},
+    {q:"Qual é a cor usada na liturgia do tempo do Advento?", o:["Roxo","Vermelho","Verde"], e:"Roxo, a cor da espera e da preparação para o Natal."},
+    {q:"Quem construiu a arca para salvar a família e os animais do dilúvio?", o:["Noé","Moisés","Abraão"], e:"Noé confiou em Deus e construiu a arca (Gn 6-9)."},
+    {q:"Quem recebeu de Deus os Dez Mandamentos no monte Sinai?", o:["Moisés","Davi","Elias"], e:"Moisés recebeu os Dez Mandamentos no monte Sinai (Ex 20)."},
+    {q:"Qual oração Jesus ensinou aos seus discípulos?", o:["O Pai-Nosso","A Salve-Rainha","O Santo Anjo"], e:"Jesus ensinou o Pai-Nosso (Mt 6,9-13)."},
+    {q:"O que celebramos no domingo de Páscoa?", o:["A ressurreição de Jesus","O nascimento de Jesus","O batismo de Jesus"], e:"Na Páscoa celebramos Jesus ressuscitado, vivo para sempre!"},
+    {q:"Quem são as três Pessoas da Santíssima Trindade?", o:["Pai, Filho e Espírito Santo","Jesus, Maria e José","Pedro, Tiago e João"], e:"Um só Deus em três Pessoas: Pai, Filho e Espírito Santo."},
+    {q:"Como se chamam os pais de Nossa Senhora?", o:["São Joaquim e Sant’Ana","São Zacarias e Santa Isabel","São José e Santa Marta"], e:"São Joaquim e Sant’Ana, os avós de Jesus, lembrados em 26 de julho."},
+    {q:"A qual apóstolo Jesus disse: “Tu és Pedro, e sobre esta pedra edificarei a minha Igreja”?", o:["São Pedro","São João","São Tomé"], e:"Foi a São Pedro (Mt 16,18), o primeiro Papa."},
+    {q:"Na Missa, o pão e o vinho se tornam o quê?", o:["O Corpo e o Sangue de Jesus","Um símbolo de amizade","Pão e suco abençoados"], e:"Na consagração, o pão e o vinho se tornam o Corpo e o Sangue de Jesus: é a Eucaristia."},
+    {q:"Qual é o primeiro sacramento que recebemos?", o:["O Batismo","A Crisma","O Matrimônio"], e:"O Batismo, que nos faz filhos de Deus e membros da Igreja."},
+    {q:"Quem venceu o gigante Golias com uma funda e uma pedra?", o:["Davi","Sansão","Josué"], e:"O jovem Davi confiou em Deus e venceu Golias (1Sm 17)."},
+    {q:"Na parábola de Jesus, quem parou para cuidar do homem ferido na estrada?", o:["O bom samaritano","Um soldado romano","Um pescador"], e:"O bom samaritano (Lc 10,25-37). Jesus ensina a cuidar de quem precisa."},
+    {q:"Quantos dias dura a Quaresma, o tempo de preparação para a Páscoa?", o:["40 dias","7 dias","100 dias"], e:"São 40 dias, lembrando os 40 dias de Jesus no deserto."},
+    {q:"Com quantos pães e peixes Jesus alimentou a multidão?", o:["5 pães e 2 peixes","12 pães e 7 peixes","1 pão e 1 peixe"], e:"Um menino ofereceu 5 pães e 2 peixes, e Jesus alimentou a multidão (Jo 6,9-13)."},
+    {q:"Santa Teresinha do Menino Jesus viveu no Carmelo de qual cidade?", o:["Lisieux, na França","Ávila, na Espanha","Assis, na Itália"], e:"Em Lisieux, na França. Ela ensinou o pequeno caminho: fazer tudo com muito amor."},
+    {q:"São Carlo Acutis dizia que a Eucaristia era o quê?", o:["A sua autoestrada para o céu","Um costume antigo","Uma lição de casa"], e:"Ele dizia: “A Eucaristia é a minha autoestrada para o céu.”"},
+    {q:"Que oração repetimos muitas vezes ao rezar o terço?", o:["A Ave-Maria","O Creio","A Salve-Rainha"], e:"A Ave-Maria. O terço é uma oração para contemplar a vida de Jesus com Maria."},
+    {q:"Quem foi visitar o Menino Jesus seguindo uma estrela?", o:["Os magos do Oriente","Os apóstolos","Os soldados de Herodes"], e:"Os magos vieram do Oriente e ofereceram ouro, incenso e mirra (Mt 2,1-12)."},
+    {q:"Em que dia da semana os cristãos se reúnem para celebrar a ressurreição do Senhor?", o:["Domingo","Quarta-feira","Sexta-feira"], e:"No domingo, o Dia do Senhor."}
+  ]
+};
+const shuffleA = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pickFaith = (key, n) => shuffleA(FAITH[key]).slice(0,n);
+
+const NEIGH = [
+  {who:"Dona Cida",       c:"#e2566e", why:"para a sopa dos idosos"},
+  {who:"Seu Tonico",      c:"#1f63c6", why:"para uma família que acabou de chegar à vila"},
+  {who:"Tia Lurdes",      c:"#ff8a3d", why:"para o bolo da quermesse"},
+  {who:"Professora Ana",  c:"#5fae4a", why:"para o lanche das crianças da catequese"},
+  {who:"Zé da Carroça",   c:"#8a5a3b", why:"porque machucou a perna e não pode colher"},
+  {who:"Vó Benedita",     c:"#9b59b6", why:"para dividir com os vizinhos do morro"}
+];
+
+/* ---------- Estado ---------- */
+const KEY = "fazendinha-boa-semente-v1";
+const fresh = () => ({kid:null, coins:25, joy:0, plots:Array.from({length:6},()=>null), barn:{}, built:{}, met:[], reqs:[], nextReq:Date.now()+20000, sold:0, planted:0, sel:"milho", lastSunday:Date.now(), stageSeen:0, ended:false, ups:{}, lastEgg:Date.now(), nextQuiz:Date.now()+15000, quizRight:0});
+let S = load() || fresh();
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)||"null"); if (d && Array.isArray(d.plots)) return Object.assign(fresh(), d); } catch(e){} return null; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+const stageIdx = () => { let i=0; STAGES.forEach((s,k)=>{ if (S.joy>=s.joy) i=k; }); return i; };
+const growMult = () => (S.built.poco ? 0.75 : 1) * (S.ups.regador ? 0.85 : 1);
+const priceMult = () => (S.built.escola ? 1.2 : 1) * (S.ups.carroca ? 1.1 : 1);
+const plotCount = () => 6 + (S.built.oficina?3:0) + (stageIdx()>=2?3:0) + (S.ups.cerca?2:0);
+const kidName = () => S.kid==="teresinha" ? "Teresinha" : "Carlo";
+
+/* ---------- Efeitos visuais ---------- */
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hide"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hide"),2600); }
+function floatAt(el, txt, color){
+  if (!el) return; const r = el.getBoundingClientRect();
+  const f = document.createElement("div"); f.className="float"; f.textContent=txt; f.style.color=color;
+  f.style.left = (r.left + r.width/2 - 20) + "px"; f.style.top = (r.top + 4) + "px";
+  document.body.appendChild(f); setTimeout(()=>f.remove(), 1000);
+}
+let AC=null;
+function beep(freqs, type="triangle", gap=0.07, vol=0.07){
+  try { AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if (AC.state==="suspended") AC.resume();
+    freqs.forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; const t=AC.currentTime+i*gap; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0005,t+0.25); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+0.3); });
+  } catch(e){}
+}
+
+/* ---------- Roça ---------- */
+function renderSeeds(){
+  const st = stageIdx();
+  $("seeds").innerHTML = Object.entries(CROPS).filter(([k])=>k!=="ovos").map(([k,c])=>{
+    const lock = c.stage > st;
+    return `<button class="seed ${S.sel===k?"on":""} ${lock?"lock":""}" data-k="${k}" ${lock?"disabled":""} aria-pressed="${S.sel===k}">${ICON[k]}<span>${c.nm}<small>${lock?`Libera no ${STAGES[c.stage].nm}`:`${c.seed} moedas · ${Math.round(c.time*growMult())}s`}</small></span></button>`;
+  }).join("");
+}
+$("seeds").addEventListener("click", e=>{ const b=e.target.closest(".seed"); if (!b||b.disabled) return; S.sel=b.dataset.k; renderSeeds(); save(); });
+
+function plotState(p){
+  if (!p) return {kind:"empty"};
+  const c = CROPS[p.k], total = c.time*1000*p.m, el = Date.now()-p.at;
+  return el >= total ? {kind:"ready"} : {kind:"grow", pct: el/total, left: Math.ceil((total-el)/1000)};
+}
+function ensurePlots(){ while (S.plots.length < plotCount()) S.plots.push(null); }
+function renderPlots(){
+  ensurePlots();
+  const box = $("plots");
+  if (box.children.length !== S.plots.length) {
+    box.innerHTML = S.plots.map((_,i)=>`<button class="plot" data-i="${i}" aria-label="Canteiro ${i+1}"></button>`).join("");
+  }
+  S.plots.forEach((p,i)=>{
+    const el = box.children[i], st = plotState(p);
+    const key = st.kind + (p?p.k:"") + (st.kind==="grow" ? (st.pct<0.45?"s":"g") : "");
+    if (el.dataset.key !== key) {
+      el.dataset.key = key;
+      el.className = "plot " + st.kind;
+      if (st.kind==="empty") el.innerHTML = `<span class="plus">+</span>`;
+      else if (st.kind==="ready") el.innerHTML = ICON[p.k] + `<span class="t">Colher!</span>`;
+      else el.innerHTML = (st.pct<0.45 ? (st.pct<0.15?SEEDS:SPROUT) : ICON[p.k].replace('class="crop"','class="crop" style="opacity:.55;transform:scale(.8)"')) + `<span class="ring"></span><span class="t"></span>`;
+    }
+    if (st.kind==="grow") {
+      el.querySelector(".t").textContent = st.left + "s";
+      el.querySelector(".ring").style.boxShadow = `inset 0 0 0 3px #ffffff30`;
+      el.querySelector(".ring").style.background = `conic-gradient(#ffe06a ${st.pct*360}deg, transparent 0) border-box`;
+      el.querySelector(".ring").style.webkitMask = el.querySelector(".ring").style.mask = "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)";
+      el.querySelector(".ring").style.padding = "3px";
+      el.setAttribute("aria-label", `Canteiro ${i+1}: ${CROPS[p.k].nm} crescendo, faltam ${st.left} segundos`);
+    } else el.setAttribute("aria-label", `Canteiro ${i+1}: ${st.kind==="empty"?"vazio, toque para plantar":CROPS[p.k].nm+" pronto para colher"}`);
+  });
+}
+function plant(i, quiet){
+  const c = CROPS[S.sel];
+  if (S.coins < c.seed) { if (!quiet) toast(`Faltam moedas para a semente de ${c.nm.toLowerCase()}. Venda algo na feira!`); return false; }
+  S.coins -= c.seed; S.plots[i] = {k:S.sel, at:Date.now(), m:growMult()}; S.planted++;
+  if (!quiet) { beep([392,523]); floatAt($("plots").children[i], `-${c.seed}`, "#c9951a"); }
+  return true;
+}
+function harvest(i, quiet){
+  const p = S.plots[i]; if (!p || plotState(p).kind!=="ready") return false;
+  S.barn[p.k] = (S.barn[p.k]||0) + 1; S.plots[i] = null;
+  if (!quiet) { beep([523,659,784]); floatAt($("plots").children[i], `+1 ${CROPS[p.k].nm}`, "#2e7d32"); }
+  return true;
+}
+$("plots").addEventListener("click", e=>{
+  const b = e.target.closest(".plot"); if (!b) return;
+  const i = +b.dataset.i, st = plotState(S.plots[i]);
+  if (st.kind==="empty") plant(i);
+  else if (st.kind==="ready") harvest(i);
+  else toast(`${CROPS[S.plots[i].k].nm} crescendo: faltam ${st.left} segundos.`);
+  refresh();
+});
+$("plantAll").addEventListener("click", ()=>{
+  let n=0; S.plots.forEach((p,i)=>{ if (!p && plant(i,true)) n++; });
+  if (n) { beep([392,523,659]); toast(`${n} ${n>1?"canteiros plantados":"canteiro plantado"} com ${CROPS[S.sel].nm.toLowerCase()}.`); }
+  else toast(S.plots.some(p=>!p) ? "Faltam moedas para plantar. Venda algo na feira!" : "Todos os canteiros já estão ocupados.");
+  refresh();
+});
+$("harvestAll").addEventListener("click", ()=>{
+  let n=0; S.plots.forEach((p,i)=>{ if (harvest(i,true)) n++; });
+  if (n) { beep([523,659,784,1046]); toast(`Você colheu ${n} ${n>1?"itens":"item"}! Estão no celeiro.`); } else toast("Nada pronto ainda. Espere as plantas brilharem.");
+  refresh();
+});
+
+/* ---------- Celeiro ---------- */
+const price = k => Math.round(CROPS[k].price * priceMult());
+function renderBarn(){
+  const ks = Object.keys(CROPS).filter(k=>S.barn[k]>0);
+  $("barn").innerHTML = ks.length ? ks.map(k=>`<div class="item">${ICON[k]}<span class="nm">${CROPS[k].nm}<small>${price(k)} moedas cada</small></span><span class="q">${S.barn[k]}</span><span class="row"><button class="btn small" data-sell="${k}" data-n="1">Vender 1</button><button class="btn small sun" data-sell="${k}" data-n="all">Tudo</button></span></div>`).join("")
+    : `<p class="empty-note">O celeiro está vazio. Colha a roça para encher.</p>`;
+}
+$("barn").addEventListener("click", e=>{
+  const b = e.target.closest("[data-sell]"); if (!b) return;
+  const k = b.dataset.sell, n = b.dataset.n==="all" ? S.barn[k] : 1;
+  if (!S.barn[k]) return;
+  S.barn[k] -= n; const got = n*price(k); S.coins += got; S.sold += n;
+  beep([659,880],"square",0.06,0.05); floatAt(b, `+${got}`, "#c9951a");
+  refresh();
+});
+
+/* ---------- Pedidos ---------- */
+function newReq(){
+  const st = stageIdx();
+  const ks = Object.keys(CROPS).filter(k=>CROPS[k].stage<=st || (k==="ovos" && S.ups.galinheiro));
+  const k = ks[Math.floor(Math.random()*ks.length)];
+  const n = NEIGH[Math.floor(Math.random()*NEIGH.length)];
+  const qty = 2 + Math.floor(Math.random()*(2+st));
+  S.reqs.push({id:Date.now()+Math.random(), who:n.who, c:n.c, why:n.why, k, qty});
+}
+const reqJoy = r => { let j = Math.max(3, Math.round(r.qty*Math.max(12,CROPS[r.k].price)*0.12)); if (S.built.capela) j = Math.round(j*1.5); if (S.built.biblioteca && r.qty>=4) j*=2; return j; };
+function renderReqs(){
+  $("reqs").innerHTML = S.reqs.length ? S.reqs.map(r=>{
+    const have = S.barn[r.k]||0, ok = have>=r.qty;
+    return `<div class="req"><span class="av" style="background:${r.c}">${esc(r.who.split(" ").map(w=>w[0]).join("").slice(0,2))}</span><p><b>${esc(r.who)}</b> precisa de ${r.qty} ${r.qty>1?"cestos":"cesto"} de ${CROPS[r.k].nm.toLowerCase()} ${esc(r.why)}.<br><span class="gain">+${reqJoy(r)} de alegria · você tem ${have}</span></p><button class="btn small ${ok?"sun":""}" data-req="${r.id}" ${ok?"":"disabled"}>Doar</button></div>`;
+  }).join("") : `<p class="empty-note">Nenhum pedido agora. Logo algum vizinho vai aparecer.</p>`;
+}
+$("reqs").addEventListener("click", e=>{
+  const b = e.target.closest("[data-req]"); if (!b) return;
+  const r = S.reqs.find(x=>String(x.id)===b.dataset.req); if (!r || (S.barn[r.k]||0)<r.qty) return;
+  S.barn[r.k] -= r.qty; const j = reqJoy(r); S.joy += j;
+  S.reqs = S.reqs.filter(x=>x!==r);
+  beep([523,659,784,1046,1318],"triangle",0.08);
+  floatAt(b, `+${j} ♥`, "#e2566e");
+  toast(`${r.who} agradece de coração! A alegria da vila cresceu.`);
+  refresh();
+});
+
+/* ---------- Obras ---------- */
+function renderBuilds(){
+  const st = stageIdx();
+  $("builds").innerHTML = BUILDS.map(b=>{
+    const s = SAINTS[b.saint], done = !!S.built[b.id], lock = b.stage>st;
+    return `<div class="bcard ${done?"done":""} ${lock&&!done?"lock":""}" id="b-${b.id}">
+      <img src="${s.img}" alt="${esc(s.nm)}">
+      <div><h3>${b.nm}</h3><p>${b.desc} ${lock&&!done?`<br>Libera quando a vila virar ${STAGES[b.stage].nm}.`:`<br>Com ${esc(s.nm)}.`}</p>
+      <div class="fx">${b.fx}</div>
+      <button class="btn small ${S.coins>=b.cost&&!lock?"sun":""}" data-build="${b.id}" ${lock||S.coins<b.cost?"disabled":""}>Construir · ${b.cost} moedas</button>
+      <span class="ok">Construída ✓</span></div></div>`;
+  }).join("");
+}
+$("builds").addEventListener("click", e=>{ const b=e.target.closest("[data-build]"); if (b) build(b.dataset.build); });
+function build(id){
+  const b = BUILDS.find(x=>x.id===id);
+  if (!b || S.built[id] || S.coins<b.cost || b.stage>stageIdx()) return;
+  const s = SAINTS[b.saint];
+  runQuiz({kick:`Desafio de ${s.nm}`, img:s.img, who:s.nm, coin:8,
+    intro:`Antes de erguer ${b.nm.toLowerCase()}, ${s.nm} quer ver o que você já sabe. Acerte 2 de 3!`,
+    qs:shuffleA([...pickFaith(b.saint,2), ...pickFaith("geral",1)]),
+    done:(ok,n)=>{
+      if (ok>=2) { doBuild(id); }
+      else openModal(`<img class="big" src="${s.img}" alt="${esc(s.nm)}"><div class="mt"><span class="kick">Quase lá</span><h2>Você acertou ${ok} de ${n}</h2><p>Não tem problema: errando também se aprende. As moedas que você ganhou ficam com você. Tente de novo quando quiser: as perguntas mudam!</p></div><div class="acts"><button class="btn soft" data-close>Depois</button><button class="btn" id="retry">Tentar de novo</button></div>`), $("retry").onclick = ()=>{ $("modal").hidden = true; build(id); };
+    }});
+}
+function doBuild(id){
+  const b = BUILDS.find(x=>x.id===id);
+  if (!b || S.built[id] || S.coins<b.cost) { toast("Faltaram moedas para a obra. Venda algo na feira!"); refresh(); return; }
+  S.coins -= b.cost; S.built[id] = Date.now(); S.joy += b.joy;
+  if (!S.met.includes(b.saint)) S.met.push(b.saint);
+  beep([523,659,784,1046,784,1046],"triangle",0.09,0.08);
+  showTab("vila");
+  refresh(id);
+  saintModal(b, true);
+}
+
+/* ---------- Quiz ---------- */
+function runQuiz({kick, img, who, intro, qs, coin, done}){
+  let i = 0, ok = 0; const marks = [];
+  const dots = () => `<span class="qdots">${qs.map((_,k)=>`<i class="${marks[k]===true?"ok":marks[k]===false?"no":""}"></i>`).join("")}</span>`;
+  const show = () => {
+    const q = qs[i], opts = shuffleA(q.o);
+    openModal(`<img class="qimg" src="${img}" alt="${esc(who)}"><div class="mt"><span class="kick">${esc(kick)} · pergunta ${i+1} de ${qs.length}</span>${dots()}
+      ${i===0&&intro?`<p style="color:var(--muted);font-size:14px">${esc(intro)}</p>`:""}
+      <h2 style="font-size:23px">${esc(q.q)}</h2></div>
+      <div class="qopts">${opts.map(o=>`<button class="btn qopt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      <div class="qfb" id="qfb" hidden></div>`, "quiz");
+    $("mbox").querySelectorAll(".qopt").forEach(b=>b.onclick = () => {
+      if ($("mbox").dataset.ans) return; $("mbox").dataset.ans = "1";
+      const right = b.dataset.o === q.o[0];
+      $("mbox").querySelectorAll(".qopt").forEach(x=>{ x.disabled = true; if (x.dataset.o===q.o[0]) x.classList.add("right"); else if (x===b) x.classList.add("wrong"); });
+      marks[i] = right;
+      if (right) { ok++; S.coins += coin; S.quizRight++; beep([523,659,784]); floatAt(b, `+${coin} moedas`, "#c9951a"); hud(); save(); }
+      else beep([330,262],"sawtooth",0.12,0.05);
+      const fb = $("qfb"); fb.hidden = false; fb.className = "qfb" + (right?"":" bad");
+      fb.innerHTML = `<b>${right?`Isso! +${coin} moedas.`:`A resposta é: ${esc(q.o[0])}.`}</b> ${esc(q.e)}<div class="row" style="margin-top:8px"><button class="btn" id="qnext">${i<qs.length-1?"Próxima pergunta":"Ver resultado"}</button></div>`;
+      $("qnext").focus({preventScroll:true});
+      $("qnext").onclick = () => { delete $("mbox").dataset.ans; i++; if (i<qs.length) show(); else { $("modal").hidden = true; refresh(); done(ok, qs.length); } };
+    });
+  };
+  delete $("mbox").dataset.ans; show();
+}
+function bellQuiz(){
+  if (Date.now() < S.nextQuiz || !S.kid) return;
+  S.nextQuiz = Date.now() + 60000; save();
+  const src = S.met.length ? S.met[Math.floor(Math.random()*S.met.length)] : null;
+  const s = src ? SAINTS[src] : {nm:kidName(), img:IMG(S.kid)};
+  const faith = src ? [...pickFaith(src,1), ...pickFaith("geral",2)] : pickFaith("geral",3);
+  runQuiz({kick:"Desafio da fé", img:s.img, who:s.nm, coin:12,
+    intro:`${s.nm} trouxe 3 perguntas. Cada acerto vale 12 moedas para a fazenda e a vila!`,
+    qs:shuffleA(faith),
+    done:(ok,n)=>{ const j = ok; S.joy += j; openModal(`<img class="big" src="${s.img}" alt=""><div class="mt"><span class="kick">Desafio da fé</span><h2>${ok} de ${n} certas!</h2><p>Você ganhou ${ok*12} moedas${j?` e a vila ganhou ${j} de alegria`:""}. Um novo desafio chega em 1 minuto.</p></div><div class="acts"><button class="btn" data-close>Voltar para a roça</button></div>`); refresh(); }});
+}
+$("bellBtn").addEventListener("click", bellQuiz);
+function renderBell(){
+  const left = Math.ceil((S.nextQuiz - Date.now())/1000), b = $("bellBtn");
+  const ready = left <= 0;
+  b.disabled = !ready; b.classList.toggle("ready", ready);
+  $("bellTxt").textContent = ready ? "Desafio da fé" : `Novo desafio em ${left}s`;
+}
+
+/* ---------- Melhorias ---------- */
+function renderUps(){
+  $("ups").innerHTML = UPS.map(u=>{ const done = !!S.ups[u.id];
+    return `<div class="up ${done?"done":""}"><h3>${u.nm}</h3><p>${u.desc}</p>${done?`<span class="ok">Instalado ✓</span>`:`<div><button class="btn small ${S.coins>=u.cost?"sun":""}" data-up="${u.id}" ${S.coins<u.cost?"disabled":""}>Comprar · ${u.cost} moedas</button></div>`}</div>`; }).join("");
+}
+$("ups").addEventListener("click", e=>{
+  const b = e.target.closest("[data-up]"); if (!b) return;
+  const u = UPS.find(x=>x.id===b.dataset.up); if (!u || S.ups[u.id] || S.coins<u.cost) return;
+  S.coins -= u.cost; S.ups[u.id] = Date.now(); if (u.id==="galinheiro") S.lastEgg = Date.now();
+  beep([392,523,659,784]); toast(`${u.nm} instalado na fazenda!`); refresh();
+});
+
+/* ---------- Conselho ---------- */
+function renderCouncil(){
+  $("council").innerHTML = BUILDS.map(b=>{
+    const s = SAINTS[b.saint], met = S.met.includes(b.saint);
+    return `<button class="saint ${met?"":"lock"}" data-saint="${b.id}" ${met?"":"disabled"}><img src="${s.img}" alt="${met?esc(s.nm):"Santo amigo ainda não chegou"}"><b>${met?esc(s.nm):"???"}</b><small>${met?s.tag:`Chega com a obra: ${b.nm}`}</small></button>`;
+  }).join("");
+}
+$("council").addEventListener("click", e=>{ const b=e.target.closest("[data-saint]"); if (b && !b.disabled) saintModal(BUILDS.find(x=>x.id===b.dataset.saint), false); });
+
+/* ---------- Modais ---------- */
+function openModal(html, cls=""){ $("mbox").className = "mbox " + cls; $("mbox").innerHTML = html; $("modal").hidden = false; const f = $("mbox").querySelector("button"); if (f) f.focus({preventScroll:true}); }
+function closeModal(){ $("modal").hidden = true; afterModal(); }
+let queue = [];
+function afterModal(){ const n = queue.shift(); if (n) n(); }
+function saintModal(b, fresh){
+  const s = SAINTS[b.saint];
+  openModal(`<img class="big" src="${s.img}" alt="${esc(s.nm)}">
+    <div class="mt"><span class="kick">${fresh?`Nova obra: ${b.nm}`:s.tag}</span><h2>${esc(s.nm)}</h2>
+    <p>${b.talk}</p><p class="quote">${b.quote}</p><p class="fx">Ajuda na vila: ${b.fx}</p></div>
+    <div class="acts"><button class="btn" data-close>${fresh?"Vamos continuar!":"Obrigado!"}</button></div>`);
+  if (fresh && b.id==="cruzeiro") queue.push(endModal);
+}
+function stageModal(i){
+  const kid = kidName();
+  openModal(`<img class="big" src="${IMG(S.kid||"carlo")}" alt="${kid}">
+    <div class="mt"><span class="kick">A vila cresceu</span><h2>Agora somos ${i===1?"um":"uma"} ${STAGES[i].nm}!</h2>
+    <p>A alegria da comunidade chegou a ${STAGES[i].joy}. Mais famílias vieram morar na Vila Boa Semente.</p>
+    <p class="fx">Liberado: ${STAGES[i].unlock}.</p></div>
+    <div class="acts"><button class="btn" data-close>Que alegria!</button></div>`);
+}
+function endModal(){
+  S.ended = true; save();
+  const faces = BUILDS.map(b=>`<img src="${SAINTS[b.saint].img}" alt="" style="height:64px;width:auto">`).join("");
+  openModal(`<div class="mt" style="justify-items:center"><span class="kick">Festa da Colheita</span>
+    <h2>A Vila Boa Semente está completa!</h2>
+    <div class="row" style="justify-content:center;gap:4px">${faces}</div>
+    <p>Você plantou, colheu e dividiu. Cada doação virou sopa, merenda, capela, escola e festa para a comunidade.</p>
+    <p class="quote">“Eu plantei, Apolo regou, mas Deus é quem fez crescer.” (1Cor 3,6)</p>
+    <p style="color:var(--muted);font-size:14px">A roça continua aberta: os vizinhos seguem pedindo ajuda.</p></div>
+    <div class="acts" style="justify-content:center"><button class="btn sun" data-close>Continuar na fazendinha</button></div>`, "choose");
+}
+$("modal").addEventListener("click", e=>{ if (e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("modal").hidden && S.kid) closeModal(); });
+
+function chooseKid(){
+  openModal(`<h2>Quem vai cuidar da fazendinha?</h2>
+    <p>A Vila Boa Semente ainda não tem poço, escola nem posto de saúde. Escolha quem vai com você. Com a roça e a ajuda dos santos amigos, vocês vão mudar isso!</p>
+    <div class="pick"><button data-kid="carlo"><img src="${IMG("carlo")}" alt="">Carlo<small style="font:700 13px Nunito,sans-serif;color:var(--muted)">São Carlo Acutis</small></button><button data-kid="teresinha"><img src="${IMG("teresinha")}" alt="">Teresinha<small style="font:700 13px Nunito,sans-serif;color:var(--muted)">Santa Teresinha</small></button></div>`, "choose");
+}
+$("mbox").addEventListener("click", e=>{
+  const k = e.target.closest("[data-kid]"); if (!k) return;
+  S.kid = k.dataset.kid; save(); $("modal").hidden = true; beep([523,659,784]);
+  refresh();
+  openModal(`<img class="big" src="${IMG("jose")}" alt="São José">
+    <div class="mt"><span class="kick">Boas-vindas</span><h2>Você e ${kidName()} chegaram!</h2>
+    <p>Sou São José. Jesus contou a parábola do semeador: a semente que cai em terra boa dá muito fruto. Vamos plantar juntos?</p>
+    <p class="fx">Primeiro passo: toque num canteiro para plantar milho. Quando o sininho tocar, responda ao desafio para ganhar moedas!</p></div>
+    <div class="acts"><button class="btn" data-close>Vamos plantar!</button></div>`);
+});
+
+/* ---------- Cidade (SVG) ---------- */
+const B_ART = {
+  poco:(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="30" ry="7" fill="#00000018"/><rect x="${x-24}" y="${y-22}" width="48" height="22" rx="6" fill="#a9b3bf" stroke="#6f7a88" stroke-width="2"/><path d="M${x-24} ${y-14}h48M${x-8} ${y-22}v8M${x+10} ${y-14}v14" stroke="#6f7a88" stroke-width="1.5"/><rect x="${x-22}" y="${y-54}" width="4" height="32" fill="#8a5a3b"/><rect x="${x+18}" y="${y-54}" width="4" height="32" fill="#8a5a3b"/><path d="M${x-30} ${y-50}L${x} ${y-68}L${x+30} ${y-50}z" fill="#d8573f"/><path d="M${x} ${y-50}v12" stroke="#6b412a" stroke-width="1.5"/><rect x="${x-6}" y="${y-38}" width="12" height="9" rx="2" fill="#3d8ae8"/></g>`,
+  oficina:(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="40" ry="7" fill="#00000018"/><rect x="${x-34}" y="${y-44}" width="68" height="44" fill="#c98b56" stroke="#8a5a3b" stroke-width="2"/><path d="M${x-34} ${y-33}h68M${x-34} ${y-22}h68M${x-34} ${y-11}h68" stroke="#a8703f" stroke-width="1.4"/><path d="M${x-40} ${y-42}L${x} ${y-68}L${x+40} ${y-42}z" fill="#7a4a2a"/><rect x="${x-10}" y="${y-26}" width="20" height="26" fill="#5a3620"/><rect x="${x-26}" y="${y-60}" width="30" height="11" rx="2" fill="#fff4dc" stroke="#8a5a3b"/><path d="M${x-22} ${y-54}h22" stroke="#8a5a3b" stroke-width="2" stroke-dasharray="2 2"/></g>`,
+  capela:(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="38" ry="7" fill="#00000018"/><rect x="${x-30}" y="${y-56}" width="60" height="56" fill="#fdfbf5" stroke="#b9c3cf" stroke-width="2"/><path d="M${x-36} ${y-54}L${x} ${y-84}L${x+36} ${y-54}z" fill="#1f63c6"/><rect x="${x-9}" y="${y-100}" width="18" height="22" fill="#fdfbf5" stroke="#b9c3cf" stroke-width="2"/><path d="M${x-12} ${y-100}L${x} ${y-112}L${x+12} ${y-100}z" fill="#1f63c6"/><path d="M${x} ${y-130}v18M${x-6} ${y-124}h12" stroke="#c9951a" stroke-width="3" stroke-linecap="round"/><path d="M${x-11} ${y}v-26a11 11 0 0 1 22 0v26z" fill="#15397a"/><circle cx="${x}" cy="${y-68}" r="6" fill="#ffc930" stroke="#c9951a"/></g>`,
+  escola:(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="52" ry="7" fill="#00000018"/><rect x="${x-48}" y="${y-50}" width="96" height="50" fill="#ffd75c" stroke="#c9951a" stroke-width="2"/><path d="M${x-54} ${y-48}L${x} ${y-72}L${x+54} ${y-48}z" fill="#d8573f"/>${[-36,-18,18,36].map(d=>`<rect x="${x+d-6}" y="${y-38}" width="12" height="12" fill="#bfe6fb" stroke="#c9951a"/>`).join("")}<rect x="${x-8}" y="${y-24}" width="16" height="24" fill="#1f63c6"/><rect x="${x-24}" y="${y-66}" width="48" height="12" rx="3" fill="#fff"/><text x="${x}" y="${y-56.5}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="10" fill="#15397a">ESCOLA</text><circle cx="${x}" cy="${y-78}" r="4" fill="#c9951a"/></g>`,
+  posto:(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="44" ry="7" fill="#00000018"/><rect x="${x-40}" y="${y-46}" width="80" height="46" fill="#fff" stroke="#b9c3cf" stroke-width="2"/><rect x="${x-44}" y="${y-52}" width="88" height="8" fill="#5fae4a"/><rect x="${x-9}" y="${y-40}" width="18" height="18" rx="3" fill="#5fae4a"/><path d="M${x} ${y-37}v12M${x-6} ${y-31}h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="${x-32}" y="${y-36}" width="14" height="12" fill="#bfe6fb" stroke="#b9c3cf"/><rect x="${x+18}" y="${y-36}" width="14" height="12" fill="#bfe6fb" stroke="#b9c3cf"/><rect x="${x-8}" y="${y-18}" width="16" height="18" fill="#3d8ae8"/></g>`,
+  biblioteca:(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="40" ry="7" fill="#00000018"/><rect x="${x-36}" y="${y-48}" width="72" height="48" fill="#8fc3f0" stroke="#1f63c6" stroke-width="2"/><path d="M${x-42} ${y-46}h84l-8-14h-68z" fill="#15397a"/>${[-24,-8,8,24].map(d=>`<rect x="${x+d-3}" y="${y-44}" width="6" height="44" fill="#ffffff90"/>`).join("")}<rect x="${x-9}" y="${y-22}" width="18" height="22" fill="#15397a"/><path d="M${x-10} ${y-36}q10-6 10 0q0-6 10 0v-0" fill="#fff" stroke="#15397a" stroke-width="1.5"/></g>`,
+  praca:(x,y)=>`<g><ellipse cx="${x}" cy="${y-6}" rx="100" ry="16" fill="#9fd77f"/>${[-78,78].map(d=>`<rect x="${x+d-3}" y="${y-44}" width="6" height="30" fill="#8a5a3b"/><circle cx="${x+d}" cy="${y-52}" r="20" fill="#4c9a3a"/><circle cx="${x+d-7}" cy="${y-58}" r="9" fill="#6fc04f"/>`).join("")}<rect x="${x-26}" y="${y-18}" width="52" height="8" rx="2" fill="#e8dcc6" stroke="#b39b76"/>${[-20,-7,7,20].map(d=>`<rect x="${x+d-1.5}" y="${y-50}" width="3" height="32" fill="#fff" stroke="#b9c3cf" stroke-width=".8"/>`).join("")}<path d="M${x-32} ${y-48}L${x} ${y-70}L${x+32} ${y-48}z" fill="#e2566e"/><circle cx="${x}" cy="${y-72}" r="3" fill="#ffc930"/><rect x="${x-60}" y="${y-14}" width="22" height="4" fill="#8a5a3b"/><rect x="${x+38}" y="${y-14}" width="22" height="4" fill="#8a5a3b"/><path d="M${x+14} ${y-60}q4-4 6 0" stroke="#15397a" stroke-width="1.6" fill="none"/><circle cx="${x+14}" cy="${y-58}" r="1.6" fill="#15397a"/></g>`,
+  cruzeiro:(x,y)=>`<g><rect x="${x-5}" y="${y-86}" width="10" height="86" fill="#8a5a3b" stroke="#5a3620" stroke-width="1.5"/><rect x="${x-28}" y="${y-68}" width="56" height="9" fill="#8a5a3b" stroke="#5a3620" stroke-width="1.5"/><path d="M${x-14} ${y}h28l-4-8h-20z" fill="#a9b3bf"/><circle cx="${x}" cy="${y-64}" r="26" fill="#ffc93022"/></g>`
+};
+const LOTS = {poco:[250,300], oficina:[345,300], capela:[455,300], escola:[580,300], posto:[710,300], biblioteca:[830,300], praca:[520,392], cruzeiro:[860,150]};
+const house = (x,y,c,r) => `<g><rect x="${x-17}" y="${y-26}" width="34" height="26" fill="${c}" stroke="#00000022"/><path d="M${x-21} ${y-24}L${x} ${y-40}L${x+21} ${y-24}z" fill="${r}"/><rect x="${x-5}" y="${y-14}" width="10" height="14" fill="#6b412a"/><rect x="${x+7}" y="${y-20}" width="7" height="7" fill="#bfe6fb"/></g>`;
+const HOUSES = [[300,392,"#ffe0a8","#d8573f",0],[380,392,"#cfe8ff","#1f63c6",0],[680,392,"#ffd0dc","#9b3b52",1],[760,392,"#e3f5d5","#4c9a3a",1],[840,392,"#fff1b8","#d8573f",2],[905,392,"#ffe0a8","#7a4a2a",2],[95,400,"#cfe8ff","#d8573f",3],[180,398,"#ffd0dc","#1f63c6",3]];
+let lastBuilt = null;
+function renderTown(newId){
+  const st = stageIdx();
+  let s = `<svg viewBox="0 0 960 420" role="img" aria-label="Vila Boa Semente, ${STAGES[st].nm}">
+  <defs><linearGradient id="sk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fd1f7"/><stop offset="1" stop-color="#e3f4fd"/></linearGradient></defs>
+  <rect width="960" height="420" fill="url(#sk)"/>
+  <circle cx="90" cy="70" r="34" fill="#ffc930"/><circle cx="90" cy="70" r="46" fill="#ffc93030"/>
+  <g fill="#fff"><ellipse cx="300" cy="60" rx="46" ry="16"/><ellipse cx="330" cy="50" rx="30" ry="16"/><ellipse cx="640" cy="80" rx="52" ry="15"/><ellipse cx="672" cy="70" rx="28" ry="14"/></g>
+  <path d="M0 250 Q140 170 300 230 T600 215 Q740 150 860 130 Q930 125 960 150 V420 H0z" fill="#8cc971"/>
+  <path d="M0 290 Q200 250 420 275 T960 265 V420 H0z" fill="#79bd5c"/>
+  <path d="M0 322 H960 V348 H0z" fill="#e6c79a"/><path d="M0 335 H960" stroke="#d3b07e" stroke-width="2" stroke-dasharray="14 12"/>
+  <g>${[0,1,2,3,4].map(r=>`<path d="M20 ${262+r*11} Q110 ${254+r*11} 200 ${262+r*11}" stroke="#5f9a3f" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("")}</g>
+  <text x="110" y="250" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#2f6b21">roça da família</text>`;
+  HOUSES.forEach(([x,y,c,r,need])=>{ if (st>=need) s += house(x,y,c,r); });
+  // lotes
+  BUILDS.forEach(b=>{
+    const [x,y] = LOTS[b.id];
+    if (S.built[b.id]) s += `<g class="${newId===b.id?"bnew":""}">${B_ART[b.id](x,y)}</g>`;
+    else if (b.stage <= st) {
+      const w = b.id==="praca"?120:70;
+      s += `<g class="lot" tabindex="0" role="button" data-lot="${b.id}" aria-label="Terreno para ${b.nm}"><rect x="${x-w/2}" y="${y-44}" width="${w}" height="40" rx="10" fill="#ffffffb8" stroke="#1f63c6" stroke-width="2" stroke-dasharray="6 5"/><text x="${x}" y="${y-27}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#1f63c6">+</text><text x="${x}" y="${y-11}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="10.5" fill="#15397a">${b.nm.split(" ")[0]}</text></g>`;
+    }
+  });
+  // crianças e povo
+  const kid = S.kid || "carlo";
+  s += `<image href="${IMG(kid)}" x="150" y="300" width="46" height="80" preserveAspectRatio="xMidYMax meet"/>`;
+  const people = Math.min(10, 1 + Object.keys(S.built).length + st*2);
+  for (let i=0;i<people;i++){ const px = 260 + ((i*97)%660), py = 352 + (i%3)*6; const c = ["#e2566e","#1f63c6","#ff8a3d","#5fae4a","#9b59b6"][i%5]; s += `<g><circle cx="${px}" cy="${py-14}" r="4.5" fill="#f0c8a0"/><rect x="${px-4.5}" y="${py-9}" width="9" height="11" rx="3" fill="${c}"/></g>`; }
+  s += `</svg>`;
+  $("town").innerHTML = s;
+}
+function lotClick(e){ const l = e.target.closest("[data-lot]"); if (!l) return; if (e.type==="keydown" && e.key!=="Enter" && e.key!==" ") return; e.preventDefault(); showTab("obras"); const c = $("b-"+l.dataset.lot); if (c) { c.scrollIntoView({behavior:"smooth", block:"center"}); c.animate([{boxShadow:"0 0 0 0 #ffc930"},{boxShadow:"0 0 0 6px #ffc930"},{boxShadow:"0 0 0 0 #ffc930"}],{duration:1200}); } }
+$("town").addEventListener("click", lotClick); $("town").addEventListener("keydown", lotClick);
+
+/* ---------- Guia ---------- */
+function guide(){
+  const st = stageIdx();
+  const next = BUILDS.find(b=>!S.built[b.id] && b.stage<=st);
+  const lastSaint = S.met.length ? S.met[S.met.length-1] : "jose";
+  let who = SAINTS[lastSaint], text;
+  const ready = S.plots.some(p=>p && plotState(p).kind==="ready");
+  const canDonate = S.reqs.find(r=>(S.barn[r.k]||0)>=r.qty);
+  const bellReady = Date.now() >= S.nextQuiz;
+  if (!S.planted) text = `Toque num canteiro vazio para plantar. O milho é rápido e barato para começar.`;
+  else if (bellReady && S.coins < 40) text = `O sininho tocou! Responda ao Desafio da fé: cada acerto vale 12 moedas.`;
+  else if (ready && !S.sold) text = `Tem planta brilhando! Colha e depois venda no celeiro para ganhar moedas.`;
+  else if (next && S.coins >= next.cost) text = `Você já tem moedas para construir: ${next.nm}. Abra a aba Obras!`;
+  else if (canDonate) text = `${canDonate.who} está precisando de ajuda. Doar faz a vila crescer em alegria.`;
+  else if (next) text = `Próxima obra: ${next.nm} (${next.cost} moedas). Faltam ${Math.max(0,next.cost-S.coins)} moedas. Plante, colha e venda na feira.`;
+  else if (st < 3) text = `Todas as obras de agora estão prontas. Ajude os vizinhos: com ${STAGES[st+1].joy} de alegria a vila vira ${STAGES[st+1].nm}.`;
+  else text = `A vila está completa! Continue ajudando os vizinhos com a colheita.`;
+  if (!S.met.length && S.planted && S.sold) who = {nm:kidName(), img:IMG(S.kid||"carlo")};
+  $("guideImg").src = who.img; $("guideImg").alt = who.nm; $("guideWho").textContent = who.nm; $("guideText").textContent = text;
+}
+
+/* ---------- HUD e ciclo ---------- */
+function hud(){
+  $("coins").textContent = S.coins; $("joy").textContent = S.joy;
+  $("meImg").src = IMG(S.kid||"carlo"); $("meName").textContent = kidName();
+  const st = stageIdx(), nx = STAGES[st+1];
+  $("stageName").textContent = STAGES[st].nm;
+  $("stageNext").textContent = nx ? `${S.joy}/${nx.joy} para ${nx.nm}` : "vila completa";
+  $("stageBar").style.width = nx ? Math.min(100,(S.joy-STAGES[st].joy)/(nx.joy-STAGES[st].joy)*100)+"%" : "100%";
+  $("townName").textContent = `Vila Boa Semente · ${STAGES[st].nm}`;
+  const nb = Object.keys(S.built).length;
+  $("townInfo").textContent = `${nb} de ${BUILDS.length} obras · ${S.met.length} santos amigos na vila`;
+}
+let sig = "";
+function refresh(newId){
+  const st = stageIdx();
+  if (st > S.stageSeen) { S.stageSeen = st; ensurePlots(); queue.push(()=>stageModal(st)); if ($("modal").hidden) afterModal(); }
+  hud(); renderSeeds(); renderPlots(); renderBarn(); renderReqs(); renderUps(); renderBuilds(); renderCouncil(); guide(); renderBell(); renderDots();
+  const tsig = st + "|" + Object.keys(S.built).join(",") + "|" + S.kid;
+  if (tsig !== sig || newId) { sig = tsig; renderTown(newId); }
+  save();
+}
+function tick(){
+  const now = Date.now();
+  let changed = false;
+  if (S.kid && now >= S.nextReq) { if (S.reqs.length < 3) { newReq(); changed = true; } S.nextReq = now + 40000 + Math.random()*20000; }
+  if (S.built.posto) {
+    let n = 0; S.plots.forEach((p,i)=>{ if (p && plotState(p).kind==="ready" && now - (p.at + CROPS[p.k].time*1000*p.m) > 4000 && harvest(i,true)) n++; });
+    if (n) { changed = true; toast(`Mutirão dos vizinhos: ${n} ${n>1?"colheitas guardadas":"colheita guardada"} no celeiro.`); }
+  }
+  if (S.built.praca && now - S.lastSunday >= 8000) { const k = Math.floor((now - S.lastSunday)/8000); S.coins += 2*Math.min(k,300); S.lastSunday += k*8000; changed = true; }
+  if (S.ups.galinheiro && now - S.lastEgg >= 25000) { const k = Math.floor((now - S.lastEgg)/25000); S.barn.ovos = (S.barn.ovos||0) + Math.min(k,40); S.lastEgg += k*25000; changed = true; }
+  if (changed) refresh(); else { renderPlots(); guide(); renderBell(); renderDots(); }
+}
+
+/* ---------- Abas ---------- */
+let TAB = "roca";
+function showTab(t){
+  TAB = t;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab===t)));
+  document.querySelectorAll("[data-panel]").forEach(p=>{ if (p.dataset.panel===t) p.removeAttribute("data-off"); else p.setAttribute("data-off",""); });
+}
+document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest(".tab"); if (b) showTab(b.dataset.tab); });
+function renderDots(){
+  const st = stageIdx();
+  const nb = BUILDS.filter(b=>!S.built[b.id] && b.stage<=st && S.coins>=b.cost).length;
+  const nu = UPS.filter(u=>!S.ups[u.id] && S.coins>=u.cost).length;
+  const nr = S.plots.filter(p=>p && plotState(p).kind==="ready").length;
+  const set = (id,n)=>{ const d=$(id); d.hidden = !n; d.textContent = n; };
+  set("dot-obras", nb); set("dot-fazenda", nu); set("dot-roca", TAB==="roca"?0:nr);
+}
+showTab("roca");
+
+/* ---------- Início ---------- */
+let resetArm = false;
+$("reset").addEventListener("click", e=>{
+  if (!resetArm) { resetArm = true; e.target.textContent = "Tem certeza? Toque de novo"; setTimeout(()=>{ resetArm=false; e.target.textContent="Recomeçar do zero"; }, 3000); return; }
+  try { localStorage.removeItem(KEY); } catch(err){}
+  S = fresh(); sig = ""; resetArm = false; e.target.textContent = "Recomeçar do zero"; refresh(); chooseKid();
+});
+refresh();
+if (!S.kid) chooseKid();
+setInterval(tick, 500);
+})();
+</script>
+
+</body></html>

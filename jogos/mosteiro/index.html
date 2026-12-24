@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mosteiro das Histórias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --sky:#ffe3b8; --sky2:#fff4de; --navy:#2a2350; --blue:#5a48b8; --blue2:#7663d6;
+  --sun:#f2b632; --sun2:#fff1c4; --leaf:#5fae4a; --leaf2:#e4f4dc; --stone:#cfc4ae; --stone2:#a89a80;
+  --ink:#2a2440; --muted:#6c6584; --card:#ffffff; --line:#e6dcc8; --warm:#e8813a; --rose:#d9506b;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 420px,#fdf9f0 900px);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:16px;line-height:1.45}
+img{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding-block:calc(18px + env(safe-area-inset-top,0px)) 60px;padding-inline:16px;display:grid;gap:16px}
+h1,h2,h3{font-family:"Baloo 2","Nunito",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit}
+.btn{font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:16px;border:0;border-radius:14px;padding:8px 14px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--navy);transition:transform .08s,box-shadow .08s,background .15s}
+.btn:hover{background:var(--blue2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn:focus-visible,.pin:focus-visible,.tab:focus-visible,.saint:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn:disabled{background:#c5bfd3;box-shadow:0 4px 0 #9d96ae;cursor:not-allowed;transform:none}
+.btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #b98412}
+.btn.sun:hover{background:#ffcb52}
+.btn.soft{background:#fff;color:var(--blue);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.small{font-size:14px;padding:5px 10px;border-radius:10px}
+.top{display:grid;gap:2px}
+.top h1{font-size:clamp(28px,4.6vw,42px);color:var(--navy)}
+.top p{margin:0;color:var(--muted);font-weight:700;max-width:70ch}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#ffffffee;backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:18px;padding:8px 12px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;box-shadow:0 6px 18px #2a235014}
+.hud .me{display:flex;align-items:center;gap:8px;font-family:"Baloo 2";font-weight:800;color:var(--navy)}
+.hud .me img{width:38px;height:38px;object-fit:cover;object-position:top;border-radius:50%;background:var(--sun2);border:2px solid var(--blue)}
+.stat{display:flex;align-items:center;gap:6px;font-family:"Baloo 2";font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.stat svg{width:26px;height:26px}
+.stat small{font-size:13px;color:var(--muted)}
+.stage{display:grid;gap:3px;min-width:180px;flex:1}
+.stage .lbl{font-size:13px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.stage .lbl b{color:var(--navy)}
+.bar{height:10px;border-radius:99px;background:#efe8d8;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--warm));border-radius:99px;transition:width .5s}
+.guide{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.guide img{width:78px;height:auto;flex:none;filter:drop-shadow(0 4px 6px #2a235033)}
+.bubble{background:#fff;border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;flex:1;min-width:220px;box-shadow:0 4px 12px #2a235012}
+.bubble .who{font-family:"Baloo 2";font-weight:800;color:var(--blue);font-size:15px}
+.bubble p{margin:2px 0 0;font-weight:700;max-width:70ch}
+.bell{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bell svg{width:22px;height:22px}
+.bell.ready svg{animation:wig 1s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 6px 8px;margin:-6px;scrollbar-width:thin}
+.tab{flex:none;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:16px;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:6px 14px;cursor:pointer;position:relative}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab .dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:99px;background:var(--rose);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+[data-panel][data-off]{display:none!important}
+.scene{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px #2a235012}
+.scene svg{display:block;width:100%;height:auto}
+.scene .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;font-weight:800;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.scene .cap b{color:var(--navy);font-family:"Baloo 2";font-size:18px}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.bnew{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s ease-out}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:12px;box-shadow:0 6px 18px #2a23500f}
+.panel h2{font-size:24px;color:var(--navy)}
+.panel .sub{margin:-8px 0 0;color:var(--muted);font-size:14px;font-weight:700;max-width:75ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.bcard{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:start;background:#fff}
+.bcard img{width:58px;height:auto;align-self:end}
+.bcard h3{font-size:19px;color:var(--navy)}
+.bcard p{margin:2px 0 6px;font-size:13.5px;color:var(--muted);font-weight:700}
+.bcard .fx{font-size:13px;color:#3d8a2c;font-weight:800;margin-bottom:8px}
+.bcard.done{background:var(--leaf2);border-color:#b5dea5}
+.bcard .ok{font-family:"Baloo 2";font-weight:800;color:#2e7d32}
+.bcard.lock{opacity:.55}
+.bcard.lock img{filter:grayscale(1) brightness(1.1)}
+.pin{cursor:pointer}
+.pin.lock{cursor:default}
+.pin:hover circle.ring{stroke:var(--sun);stroke-width:5}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.saint{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center;display:grid;gap:4px;justify-items:center;cursor:pointer}
+.saint img{height:104px;width:auto}
+.saint b{font-family:"Baloo 2";font-size:14px;color:var(--navy);line-height:1.1}
+.saint small{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.2}
+.saint.lock{cursor:default}
+.saint.lock img{filter:brightness(0) opacity(.16)}
+.modal{position:fixed;inset:0;z-index:50;background:#2a235077;display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border-radius:24px;max-width:580px;width:100%;max-height:calc(100% - 20px);overflow:auto;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:end;box-shadow:0 20px 50px #2a235055;animation:pop .35s ease-out}
+.mbox img.big{width:124px;height:auto}
+.mbox .mt{display:grid;gap:6px}
+.mbox .kick{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--warm)}
+.mbox h2{font-size:28px;color:var(--navy)}
+.mbox p{margin:0;font-weight:700}
+.mbox .quote{background:var(--sun2);border-radius:12px;padding:8px 10px;font-size:14.5px}
+.mbox .fx{color:#2e7d32;font-weight:800;font-size:14.5px}
+.mbox .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mbox.choose{grid-template-columns:1fr;text-align:center}
+.pick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.pick button{background:var(--sky2);border:3px solid var(--line);border-radius:20px;padding:10px 14px;cursor:pointer;display:grid;justify-items:center;gap:2px;font-family:"Baloo 2";font-weight:800;font-size:20px;color:var(--navy)}
+.pick button small{font:700 13px Nunito,sans-serif;color:var(--muted)}
+.pick button:hover,.pick button:focus-visible{border-color:var(--blue);outline:none;background:#efeaff}
+.pick img{height:170px;width:auto}
+.story{font-size:18px;line-height:1.5}
+.pages{display:flex;gap:6px}
+.pages i{width:22px;height:6px;border-radius:9px;background:#e9e2f5;display:block}
+.pages i.on{background:var(--blue)}
+@media (max-width:520px){.mbox{grid-template-columns:1fr}.mbox img.big{width:92px}}
+.qopts{display:grid;gap:8px;grid-column:1/-1}
+.qopt{text-align:left;background:#f6f3ff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);font-size:17px}
+.qopt:hover{background:#ebe5ff}
+.qopt.right{background:#dff3d6;border-color:#5fae4a;box-shadow:0 4px 0 #5fae4a}
+.qopt.wrong{background:#ffe1e6;border-color:#d9506b;box-shadow:0 4px 0 #d9506b}
+.qfb{grid-column:1/-1;border-radius:14px;padding:10px 12px;background:#eef8e9;font-weight:700}
+.qfb.bad{background:#fff0f2}
+.qdots{display:flex;gap:6px}
+.qdots i{width:12px;height:12px;border-radius:50%;background:#e9e2f5;display:block}
+.qdots i.ok{background:#5fae4a}.qdots i.no{background:#d9506b}
+.quiz .qimg{width:92px;height:auto;align-self:start}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;z-index:60;box-shadow:0 8px 24px #0004;max-width:calc(100% - 32px);text-align:center;transition:opacity .3s}
+.toast.hide{opacity:0;pointer-events:none}
+.float{position:fixed;pointer-events:none;font-family:"Baloo 2";font-weight:800;font-size:20px;z-index:70;animation:up 1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{color:var(--muted);font-size:13px;font-weight:700;display:grid;gap:4px}
+footer p{margin:0;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Mosteiro das Histórias</h1>
+    <p>Viaje para conhecer os santos, ouça as histórias, responda às perguntas e traga lembranças para o mosteiro crescer.</p>
+  </div>
+
+  <div class="hud">
+    <span class="me"><img id="meImg" alt=""><span id="meName">Carlo</span></span>
+    <span class="stat" title="Estrelas"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#f2b632" stroke="#b98412" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="stars">0</span></span>
+    <span class="stat" title="Pães para a viagem"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="10" ry="7" fill="#d9a05b" stroke="#9a6a30" stroke-width="1.5"/><path d="M7 10l2 4M11.5 9l2 5M16 10l1.5 3.5" stroke="#9a6a30" stroke-width="1.5" stroke-linecap="round"/></svg><span id="bread">0</span><small id="breadCap"></small></span>
+    <span class="stage"><span class="lbl"><b id="lvlName">Casinha de oração</b><span id="lvlNext"></span></span><span class="bar"><i id="lvlBar"></i></span></span>
+  </div>
+
+  <div class="guide">
+    <img id="guideImg" alt="">
+    <div class="bubble"><div class="who" id="guideWho"></div><p id="guideText"></p></div>
+    <button class="btn sun bell" id="bellBtn"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z" fill="#fff" stroke="#2a2350" stroke-width="1.8"/><circle cx="12" cy="19.5" r="2" fill="#2a2350"/></svg><span id="bellTxt">Hora do sino</span></button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Partes do jogo">
+    <button class="tab" role="tab" data-tab="mosteiro" aria-selected="true">O mosteiro<span class="dot" id="dot-mosteiro" hidden></span></button>
+    <button class="tab" role="tab" data-tab="viagens" aria-selected="false">Viagens<span class="dot" id="dot-viagens" hidden></span></button>
+    <button class="tab" role="tab" data-tab="livro" aria-selected="false">Livro das histórias</button>
+  </nav>
+
+  <section class="scene" data-panel="mosteiro" aria-label="O mosteiro">
+    <div id="town"></div>
+    <div class="cap"><b id="townName">Casinha de oração</b><span id="townInfo"></span></div>
+  </section>
+  <section class="panel" data-panel="mosteiro" aria-labelledby="h-obras">
+    <h2 id="h-obras">Lugares do mosteiro</h2>
+    <p class="sub">Cada viagem traz uma lembrança. Com ela e com as estrelas das respostas certas, você abre um lugar novo no mosteiro.</p>
+    <div class="cards" id="rooms"></div>
+  </section>
+
+  <section class="scene" data-panel="viagens" aria-label="Mapa das viagens">
+    <div id="map"></div>
+    <div class="cap"><b>Mapa das viagens</b><span id="mapInfo"></span></div>
+  </section>
+  <section class="panel" data-panel="viagens" aria-labelledby="h-viag">
+    <h2 id="h-viag">Para onde vamos?</h2>
+    <p class="sub">Cada viagem gasta pães da despensa. A horta do mosteiro dá pães novos com o tempo.</p>
+    <div class="cards" id="dests"></div>
+  </section>
+
+  <section class="panel" data-panel="livro" aria-labelledby="h-livro">
+    <h2 id="h-livro">Livro das histórias</h2>
+    <p class="sub">Toque em um santo que você já visitou para ouvir a história de novo.</p>
+    <div class="album" id="album"></div>
+  </section>
+
+  <footer>
+    <p>Personagens inspirados em santos da Igreja. Espaço da Família.</p>
+    <p>O progresso fica salvo neste navegador. <button class="btn soft small" id="reset">Recomeçar do zero</button></p>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+/* Avatares provisórios em SVG (até os desenhos definitivos no estilo da Turma).
+   Para trocar por desenho pronto: window.__IMG = {carlo:"url", ...} antes do jogo. */
+const AV = {
+  carlo:     {skin:"#f2c9a5", hair:"#3a2a20", style:"curly", robe:"#d8322f", legs:"#2f4a7a", item:"mochila", halo:1},
+  teresinha: {skin:"#f6d3b6", veil:"#2b2622", robe:"#7a5236", mantle:"#f7f0df", item:"rosas", halo:1},
+  batista:   {skin:"#d9a577", hair:"#4a3020", style:"long", beard:"#4a3020", robe:"#b98a52", item:"concha", halo:1},
+  jose:      {skin:"#e3b48c", hair:"#5a4030", style:"short", beard:"#5a4030", robe:"#8a6a48", mantle:"#c9a468", item:"lirio", halo:1},
+  nsra:      {skin:"#f3cfae", veil:"#2f66c4", robe:"#ffffff", mantle:"#2f66c4", halo:1},
+  dombosco:  {skin:"#f0c8a3", hair:"#2e2620", style:"short", robe:"#26262b", collar:1, halo:1},
+  pio:       {skin:"#eec3a0", hair:"#8f8a84", style:"short", beard:"#b9b4ad", robe:"#6f4a30", cord:1, halo:1},
+  teresa:    {skin:"#f1cba9", veil:"#2b2622", robe:"#6b4630", mantle:"#f7f0df", item:"livro", halo:1},
+  jp2:       {skin:"#f3d0b3", hair:"#e9e6e0", style:"short", cap:"#ffffff", robe:"#ffffff", sash:"#f2efe6", item:"cruz", halo:1},
+  luis:      {skin:"#efc7a4", hair:"#4b3a2c", style:"short", robe:"#26262b", collar:1, item:"cruz", halo:1},
+  bento:     {skin:"#eec6a2", hair:"#b9b4ad", style:"short", beard:"#d0ccc6", robe:"#232327", hood:"#232327", item:"livro", halo:1},
+  francisco: {skin:"#e8bd96", hair:"#5a4030", style:"tonsure", beard:"#5a4030", robe:"#8a6240", cord:1, item:"passaro", halo:1},
+  antonio:   {skin:"#efc6a2", hair:"#4a3526", style:"tonsure", robe:"#7d5838", cord:1, item:"pao", halo:1},
+  bernadette:{skin:"#f4d0b2", veil:"#f4efe4", robe:"#4d6fa8", sash:"#e9e2d2", item:"terco", halo:1},
+  fatima:    {skin:"#eac09a", veil:"#c94a3c", robe:"#5d7d4a", sash:"#e9d9b0", item:"terco", halo:1},
+  juandiego: {skin:"#c98f62", hair:"#231a14", style:"short", robe:"#efe6cf", mantle:"#e3d6b4", item:"rosas", halo:1},
+  aparecida: {skin:"#6b4630", veil:"#1f3f8f", robe:"#1f3f8f", mantle:"#1f3f8f", crown:1, halo:1},
+  dulce:     {skin:"#f2cdac", veil:"#3b5fa8", robe:"#fbfaf6", sash:"#dfe8f5", item:"pao", halo:1},
+  calcuta:   {skin:"#e0b48e", veil:"#ffffff", stripe:"#2f66c4", robe:"#ffffff", item:"coracao", halo:1}
+};
+function avatarSVG(id){
+  const a = AV[id] || AV.carlo, sk = a.skin;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200">`;
+  if (a.halo) s += `<circle cx="60" cy="52" r="44" fill="#ffd95a" opacity=".45"/><circle cx="60" cy="52" r="44" fill="none" stroke="#e0a81c" stroke-width="2.5"/>`;
+  // manto atrás
+  if (a.mantle) s += `<path d="M22 196 Q18 120 40 92 H80 Q102 120 98 196z" fill="${a.mantle}" stroke="#00000022" stroke-width="1.5"/>`;
+  // pernas (só para roupa curta)
+  if (a.legs) s += `<rect x="44" y="150" width="13" height="42" rx="5" fill="${a.legs}"/><rect x="63" y="150" width="13" height="42" rx="5" fill="${a.legs}"/><ellipse cx="50" cy="193" rx="10" ry="5" fill="#3a2a20"/><ellipse cx="70" cy="193" rx="10" ry="5" fill="#3a2a20"/>`;
+  // corpo
+  s += a.legs
+    ? `<path d="M36 158 Q32 104 46 94 H74 Q88 104 84 158z" fill="${a.robe}" stroke="#00000026" stroke-width="1.5"/>`
+    : `<path d="M30 196 Q28 112 46 94 H74 Q92 112 90 196z" fill="${a.robe}" stroke="#00000026" stroke-width="1.5"/>`;
+  if (a.sash) s += `<path d="M44 98 Q60 112 76 98 L80 140 Q60 150 40 140z" fill="${a.sash}" opacity=".9"/>`;
+  if (a.cord) s += `<path d="M36 140 Q60 150 84 140" stroke="#f4ecd8" stroke-width="3.5" fill="none"/><path d="M70 144 v30" stroke="#f4ecd8" stroke-width="3"/>`;
+  if (a.collar) s += `<rect x="52" y="92" width="16" height="7" rx="2" fill="#fff"/>`;
+  // braços e mãos
+  s += `<path d="M38 104 Q24 126 34 146" stroke="${a.mantle||a.robe}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M82 104 Q96 126 86 146" stroke="${a.mantle||a.robe}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="34" cy="148" r="7" fill="${sk}"/><circle cx="86" cy="148" r="7" fill="${sk}"/>`;
+  // capuz atrás da cabeça
+  if (a.hood) s += `<path d="M30 92 Q28 60 60 58 Q92 60 90 92 Q60 104 30 92z" fill="${a.hood}"/>`;
+  // véu atrás
+  if (a.veil) s += `<path d="M24 120 Q16 30 60 18 Q104 30 96 120 Q84 100 82 70 H38 Q36 100 24 120z" fill="${a.veil}" stroke="#00000022" stroke-width="1.5"/>`;
+  if (a.style==="long") s += `<path d="M30 96 Q20 30 60 20 Q100 30 90 96 Q84 70 60 66 Q36 70 30 96z" fill="${a.hair}"/>`;
+  // cabeça
+  s += `<circle cx="60" cy="56" r="30" fill="${sk}" stroke="#00000020" stroke-width="1.5"/>`;
+  // cabelo
+  if (a.style==="short") s += `<path d="M31 52 Q30 22 60 22 Q90 22 89 52 Q80 34 60 34 Q40 34 31 52z" fill="${a.hair}"/>`;
+  if (a.style==="long") s += `<path d="M31 54 Q30 22 60 22 Q90 22 89 54 Q78 36 60 36 Q42 36 31 54z" fill="${a.hair}"/>`;
+  if (a.style==="curly") s += [[38,34],[48,26],[60,23],[72,26],[82,34],[33,46],[87,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="${a.hair}"/>`).join("");
+  if (a.style==="tonsure") s += `<path d="M30 56 Q26 34 40 28 Q38 44 44 50z" fill="${a.hair}"/><path d="M90 56 Q94 34 80 28 Q82 44 76 50z" fill="${a.hair}"/><path d="M40 28 Q60 16 80 28 Q60 24 40 28z" fill="${a.hair}"/>`;
+  if (a.veil) s += `<path d="M31 54 Q30 26 60 24 Q90 26 89 54 Q80 38 60 38 Q40 38 31 54z" fill="${a.veil}"/>` + (a.veil!=="#ffffff" && a.veil!=="#f4efe4" && !a.crown && !a.stripe ? `<path d="M34 50 Q60 34 86 50" stroke="#fff" stroke-width="4" fill="none"/>` : "");
+  if (a.stripe) s += `<path d="M30 58 Q30 30 60 27 Q90 30 90 58" stroke="${a.stripe}" stroke-width="3" fill="none"/><path d="M27 66 Q26 26 60 22" stroke="${a.stripe}" stroke-width="2" fill="none"/>`;
+  if (a.cap) s += `<path d="M40 30 Q60 14 80 30 Q60 24 40 30z" fill="${a.cap}" stroke="#c9c4ba" stroke-width="1.5"/>`;
+  if (a.crown) s += `<path d="M42 26 L46 8 L53 20 L60 4 L67 20 L74 8 L78 26z" fill="#ffc930" stroke="#c9951a" stroke-width="1.5"/>`;
+  // rosto
+  s += `<circle cx="49" cy="58" r="3.4" fill="#2a2018"/><circle cx="71" cy="58" r="3.4" fill="#2a2018"/><circle cx="50" cy="57" r="1" fill="#fff"/><circle cx="72" cy="57" r="1" fill="#fff"/>`;
+  s += `<circle cx="42" cy="67" r="5" fill="#f08a7a" opacity=".45"/><circle cx="78" cy="67" r="5" fill="#f08a7a" opacity=".45"/>`;
+  if (a.beard) s += `<path d="M34 64 Q36 94 60 96 Q84 94 86 64 Q78 78 60 78 Q42 78 34 64z" fill="${a.beard}"/><path d="M52 72 Q60 78 68 72" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  else s += `<path d="M51 70 Q60 78 69 70" stroke="#8a3b2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  // objeto na mão
+  const it = a.item;
+  if (it==="mochila") s += `<path d="M44 96 L40 130M76 96 L80 130" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/>`;
+  if (it==="rosas") s += [[78,140,"#e2566e"],[90,138,"#f08aa0"],[84,130,"#d43b58"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#ffffff55"/>`).join("") + `<path d="M84 146 v16" stroke="#4c9a3a" stroke-width="3"/>`;
+  if (it==="concha") s += `<path d="M76 150 Q86 132 96 150 Q86 158 76 150z" fill="#fbefd9" stroke="#b9975c" stroke-width="1.5"/><path d="M86 136 v18M81 140 l5 14M91 140 l-5 14" stroke="#b9975c" stroke-width="1"/>`;
+  if (it==="lirio") s += `<path d="M88 150 V104" stroke="#4c9a3a" stroke-width="3"/><path d="M88 106 Q78 92 82 82 Q88 90 88 98 Q88 90 94 82 Q98 92 88 106z" fill="#fff" stroke="#d9d2c0" stroke-width="1.2"/><circle cx="88" cy="96" r="2.4" fill="#ffc930"/>`;
+  if (it==="livro") s += `<rect x="74" y="134" width="24" height="30" rx="3" fill="#a8332e" stroke="#6b1d1a" stroke-width="1.5"/><path d="M86 141 v14M80 147 h12" stroke="#ffd95a" stroke-width="2.4"/>`;
+  if (it==="cruz") s += `<path d="M88 162 V104M76 118 H100" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/>`;
+  if (it==="passaro") s += `<ellipse cx="88" cy="136" rx="9" ry="6.5" fill="#fff" stroke="#b9b4ad"/><circle cx="95" cy="131" r="4.5" fill="#fff" stroke="#b9b4ad"/><path d="M99 131 l5 1.5 -5 1.5z" fill="#f2a12e"/><circle cx="96" cy="130" r="1" fill="#222"/>`;
+  if (it==="pao") s += `<ellipse cx="88" cy="142" rx="13" ry="8" fill="#d9a05b" stroke="#9a6a30" stroke-width="1.5"/><path d="M80 139 l4 5M86 137 l4 6M92 138 l4 5" stroke="#9a6a30" stroke-width="1.5"/>`;
+  if (it==="terco") s += [0,1,2,3,4,5,6].map(i=>`<circle cx="${80+Math.sin(i*0.9)*7}" cy="${150+i*5}" r="2.3" fill="#5b3b24"/>`).join("") + `<path d="M80 186 v10M76 190 h8" stroke="#5b3b24" stroke-width="2.2"/>`;
+  if (it==="coracao") s += `<path d="M88 152 s-12-8-12-16a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 16-12 16z" fill="#e2566e" stroke="#b33a50" stroke-width="1.3"/>`;
+  return s + `</svg>`;
+}
+const __avCache = {};
+const DESENHOS = "carlo teresinha batista jose nsra dombosco pio teresa jp2 luis bento francisco antonio bernadette fatima juandiego aparecida dulce calcuta".split(" ");
+const IMG = n => (window.__IMG && window.__IMG[n]) || (DESENHOS.includes(n) ? "../img/w/" + n + ".webp" : (__avCache[n] = __avCache[n] || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSVG(n)))));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffleA = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ---------- Dados ---------- */
+// room.t: rate (pães mais rápidos), cap (despensa maior), star (estrela extra no sino), speed (viagem mais curta)
+const D = [
+ {id:"bento", nm:"São Bento", place:"Monte Cassino, Itália", tier:0, x:640, y:262,
+  story:["Bento nasceu em Núrsia, na Itália, há mais de 1.500 anos. Ainda jovem, foi estudar em Roma, mas quis ficar mais perto de Deus e foi morar numa gruta, em Subiaco, para rezar em silêncio.",
+         "Muitos quiseram viver como ele. Bento fundou mosteiros e, no alto do Monte Cassino, escreveu a Regra: um livro que ensina os monges a viver juntos, com hora para rezar, trabalhar, ler e descansar.",
+         "O lema dos beneditinos é “Ora et labora”, que quer dizer “reza e trabalha”. A irmã dele, Santa Escolástica, também se consagrou a Deus. A Igreja lembra São Bento no dia 11 de julho."],
+  qs:[{q:"Onde São Bento fundou o seu mosteiro mais conhecido?", o:["No Monte Cassino","No Monte Sinai","No Monte Carmelo"], e:"No alto do Monte Cassino, na Itália."},
+      {q:"O que quer dizer “Ora et labora”?", o:["Reza e trabalha","Canta e dança","Corre e brinca"], e:"Reza e trabalha: o lema dos monges beneditinos."},
+      {q:"Como se chama o livro que São Bento escreveu para os monges?", o:["A Regra","O Castelo Interior","História de uma Alma"], e:"A Regra de São Bento organiza o dia do mosteiro: rezar, trabalhar, ler e descansar."},
+      {q:"Quem era a irmã de São Bento?", o:["Santa Escolástica","Santa Clara","Santa Mônica"], e:"Santa Escolástica, que também se consagrou a Deus."}],
+  gift:"sementes da horta de Monte Cassino", room:{nm:"Horta do mosteiro", fx:"Os pães ficam prontos mais depressa.", t:"rate", v:0.75}},
+ {id:"francisco", nm:"São Francisco de Assis", place:"Assis, Itália", tier:0, x:598, y:214,
+  story:["Francisco nasceu em Assis, na Itália. O pai era um rico comerciante de tecidos, e o jovem Francisco gostava de festas e de roupas bonitas.",
+         "Um dia, rezando diante do crucifixo da igrejinha de São Damião, ele ouviu o pedido de Jesus: “Francisco, vai e repara a minha casa, que está em ruínas.” Deixou as riquezas, passou a viver como pobre e a cuidar dos doentes.",
+         "Francisco chamava o sol, a lua e os bichos de irmãos, e louvou a Deus no Cântico das Criaturas. No Natal de 1223, em Greccio, preparou um presépio para todos verem como Jesus nasceu. Seu dia é 4 de outubro."],
+  qs:[{q:"Em que cidade nasceu São Francisco?", o:["Assis","Roma","Paris"], e:"Em Assis, na Itália."},
+      {q:"Em qual igrejinha Francisco ouviu o pedido de Jesus?", o:["São Damião","São Pedro","Santa Sofia"], e:"Na igrejinha de São Damião, diante do crucifixo."},
+      {q:"O que São Francisco preparou em Greccio, no Natal de 1223?", o:["Um presépio","Uma escola","Um hospital"], e:"Um presépio, para todos verem como Jesus nasceu."},
+      {q:"Em que dia a Igreja lembra São Francisco de Assis?", o:["4 de outubro","13 de junho","11 de julho"], e:"No dia 4 de outubro."}],
+  gift:"um ninho de passarinhos de Assis", room:{nm:"Jardim do claustro", fx:"A despensa guarda 4 pães a mais.", t:"cap", v:4}},
+ {id:"antonio", nm:"Santo Antônio", place:"Pádua, Itália", tier:0, x:630, y:150,
+  story:["Santo Antônio nasceu em Lisboa, em Portugal, e seu nome de batismo era Fernando. Estudou muito a Bíblia e, quando entrou para os frades franciscanos, passou a se chamar Antônio.",
+         "Ele pregava tão bem que multidões paravam para ouvir. Explicava o Evangelho com palavras que todos entendiam e defendia os pobres.",
+         "Viveu os últimos anos em Pádua, na Itália. Até hoje, em muitas igrejas, se distribui o pão de Santo Antônio, para nos lembrar de repartir com quem precisa. Seu dia é 13 de junho."],
+  qs:[{q:"Em que cidade nasceu Santo Antônio?", o:["Lisboa","Pádua","Roma"], e:"Em Lisboa, em Portugal. Em Pádua, na Itália, ele viveu os últimos anos."},
+      {q:"Qual era o nome de batismo de Santo Antônio?", o:["Fernando","Francisco","João"], e:"Fernando. Ele recebeu o nome Antônio quando se tornou frade franciscano."},
+      {q:"De qual família religiosa Santo Antônio fazia parte?", o:["Dos franciscanos","Dos beneditinos","Dos salesianos"], e:"Ele foi frade franciscano."},
+      {q:"Em que dia a Igreja lembra Santo Antônio?", o:["13 de junho","24 de junho","29 de junho"], e:"No dia 13 de junho."}],
+  gift:"a receita do pão de Santo Antônio", room:{nm:"Padaria", fx:"Os pães ficam prontos ainda mais depressa.", t:"rate", v:0.75}},
+ {id:"teresinha", nm:"Santa Teresinha", place:"Lisieux, França", tier:1, x:470, y:132,
+  story:["Teresa nasceu em Alençon, na França, e era a caçula de uma família que rezava unida. Os pais dela, Luís e Zélia, também são santos!",
+         "Aos 15 anos, entrou no Carmelo de Lisieux. Lá descobriu o pequeno caminho: fazer as coisas de cada dia, até as menores, com muito amor e confiança em Deus.",
+         "Ela contou sua vida no livro História de uma Alma e prometeu passar o céu fazendo o bem na terra, como uma chuva de rosas. É padroeira das missões e Doutora da Igreja. Seu dia é 1º de outubro."],
+  qs:[{q:"Santa Teresinha viveu no Carmelo de qual cidade?", o:["Lisieux","Lourdes","Paris"], e:"No Carmelo de Lisieux, na França."},
+      {q:"Com quantos anos Teresinha entrou no Carmelo?", o:["15 anos","30 anos","50 anos"], e:"Com 15 anos."},
+      {q:"O que é o pequeno caminho de Santa Teresinha?", o:["Fazer tudo com muito amor","Viajar pelo mundo todo","Guardar muitos tesouros"], e:"Fazer as coisas de cada dia com muito amor e confiança em Deus."},
+      {q:"Santa Teresinha é padroeira de quê?", o:["Das missões","Dos navegantes","Dos pintores"], e:"Das missões, mesmo sem ter saído do Carmelo: ela rezava pelos missionários."}],
+  gift:"mudas de roseira de Lisieux", room:{nm:"Roseiral", fx:"Cada resposta certa na Hora do sino vale 1 estrela a mais.", t:"star", v:1}},
+ {id:"dombosco", nm:"São João Bosco", place:"Turim, Itália", tier:1, x:528, y:182,
+  story:["João Bosco nasceu numa família pobre do campo, na Itália. Aos 9 anos, teve um sonho que marcou a sua vida: entendeu que devia ganhar os amigos com bondade, e não com brigas.",
+         "Para reunir a meninada, aprendeu malabarismo e mágicas. Depois do espetáculo, convidava todos para rezar. Já padre, em Turim, abriu o oratório: um lugar para brincar, estudar, aprender uma profissão e rezar.",
+         "Ele fundou os Salesianos e queria que cada jovem se sentisse amado. Sua mãe, Margarida, ajudava a cuidar dos meninos. Seu dia é 31 de janeiro."],
+  qs:[{q:"Com quantos anos João Bosco teve o sonho que marcou a sua vida?", o:["9 anos","20 anos","40 anos"], e:"Aos 9 anos."},
+      {q:"O que João Bosco aprendeu para reunir a meninada?", o:["Malabarismo e mágicas","Tocar bateria","Pilotar barcos"], e:"Malabarismo e mágicas. Depois, convidava todos para rezar."},
+      {q:"Como se chamava o lugar que Dom Bosco abriu para os meninos?", o:["Oratório","Castelo","Mercado"], e:"O oratório: lugar para brincar, estudar, aprender uma profissão e rezar."},
+      {q:"Em que dia a Igreja lembra São João Bosco?", o:["31 de janeiro","19 de março","22 de outubro"], e:"No dia 31 de janeiro."}],
+  gift:"a bola e as cordas do oratório", room:{nm:"Pátio de brincar", fx:"As viagens ficam mais curtas.", t:"speed", v:0.8}},
+ {id:"aparecida", nm:"Nossa Senhora Aparecida", place:"Aparecida, Brasil", tier:1, x:268, y:356,
+  story:["Em 1717, três pescadores, Domingos, João e Filipe, precisavam de muitos peixes para uma festa, mas o rio Paraíba do Sul não dava nada.",
+         "Jogando a rede, pescaram primeiro o corpo de uma pequena imagem de Nossa Senhora da Conceição e, logo depois, a cabeça. Em seguida, as redes se encheram de peixes!",
+         "A imagem ficou na casa dos pescadores, onde os vizinhos se reuniam para rezar. Hoje ela está no Santuário Nacional, em Aparecida, e Nossa Senhora Aparecida é a padroeira do Brasil. A solenidade é em 12 de outubro."],
+  qs:[{q:"Em que rio a imagem de Nossa Senhora Aparecida foi encontrada?", o:["Rio Paraíba do Sul","Rio Amazonas","Rio São Francisco"], e:"No rio Paraíba do Sul, em 1717."},
+      {q:"Quem encontrou a imagem?", o:["Três pescadores","Três reis","Três soldados"], e:"Três pescadores: Domingos, João e Filipe."},
+      {q:"Em que ano a imagem foi encontrada?", o:["1717","1500","1917"], e:"Em 1717."},
+      {q:"Em que dia celebramos Nossa Senhora Aparecida?", o:["12 de outubro","13 de maio","8 de dezembro"], e:"No dia 12 de outubro."}],
+  gift:"uma rede de pesca do rio Paraíba", room:{nm:"Lago dos pescadores", fx:"Os pães ficam prontos mais depressa.", t:"rate", v:0.8}},
+ {id:"bernadette", nm:"Santa Bernadette", place:"Lourdes, França", tier:2, x:470, y:216,
+  story:["Bernadette era uma menina pobre de Lourdes, na França. Em 11 de fevereiro de 1858, foi buscar lenha perto da gruta de Massabielle e viu uma Senhora muito bonita, vestida de branco.",
+         "A Senhora apareceu 18 vezes, pediu oração e penitência pelos pecadores e pediu que Bernadette bebesse da fonte. Ela cavou o chão com as mãos, e dali brotou uma água que corre até hoje.",
+         "Quando Bernadette perguntou o nome dela, a Senhora respondeu: “Eu sou a Imaculada Conceição.” Hoje Lourdes recebe doentes e peregrinos do mundo todo. Nossa Senhora de Lourdes é lembrada em 11 de fevereiro."],
+  qs:[{q:"Quantas vezes Nossa Senhora apareceu a Bernadette?", o:["18 vezes","3 vezes","100 vezes"], e:"Foram 18 aparições, em 1858."},
+      {q:"O que brotou do chão quando Bernadette cavou?", o:["Uma fonte de água","Uma árvore","Uma roseira"], e:"Uma fonte de água, que corre até hoje."},
+      {q:"Que nome a Senhora disse a Bernadette?", o:["Eu sou a Imaculada Conceição","Eu sou a Rainha da França","Eu sou a Estrela do Mar"], e:"“Eu sou a Imaculada Conceição.”"},
+      {q:"Em que país fica Lourdes?", o:["França","Portugal","México"], e:"Na França, perto das montanhas dos Pireneus."}],
+  gift:"um cântaro de água da fonte", room:{nm:"Fonte do mosteiro", fx:"Os pães ficam prontos mais depressa.", t:"rate", v:0.8}},
+ {id:"fatima", nm:"Pastorinhos de Fátima", place:"Fátima, Portugal", tier:2, x:410, y:252,
+  story:["Em Fátima, em Portugal, três crianças cuidavam das ovelhas: Lúcia e seus primos Francisco e Jacinta. Em 13 de maio de 1917, viram sobre uma azinheira uma Senhora mais brilhante que o sol.",
+         "Nossa Senhora apareceu seis vezes, de maio a outubro, e pediu que rezassem o terço todos os dias pela paz.",
+         "Na última aparição, em 13 de outubro, uma multidão viu o milagre do sol. Francisco e Jacinta foram declarados santos em 2017. Nossa Senhora de Fátima é lembrada em 13 de maio."],
+  qs:[{q:"Quantas crianças viram Nossa Senhora em Fátima?", o:["3","2","12"], e:"Três: Lúcia, Francisco e Jacinta."},
+      {q:"O que Nossa Senhora pediu aos pastorinhos?", o:["Rezar o terço todos os dias","Construir um castelo","Viajar para longe"], e:"Rezar o terço todos os dias pela paz."},
+      {q:"Em que país fica Fátima?", o:["Portugal","Espanha","Brasil"], e:"Em Portugal."},
+      {q:"Em que dia lembramos Nossa Senhora de Fátima?", o:["13 de maio","12 de outubro","25 de dezembro"], e:"No dia 13 de maio, data da primeira aparição."}],
+  gift:"um terço de Fátima", room:{nm:"Capela do terço", fx:"Cada resposta certa na Hora do sino vale 1 estrela a mais.", t:"star", v:1}},
+ {id:"dulce", nm:"Santa Dulce dos Pobres", place:"Salvador, Brasil", tier:2, x:300, y:296,
+  story:["Maria Rita nasceu em Salvador, na Bahia. Aos 13 anos, já acolhia doentes e pessoas necessitadas na porta de casa.",
+         "Tornou-se freira e recebeu o nome de Irmã Dulce. Em 1949, sem ter onde abrigar 70 doentes, pediu para usar o galinheiro do convento. Daquele galinheiro nasceu um grande hospital!",
+         "O povo a chamava de Anjo Bom da Bahia. Em 2019, ela foi declarada santa: Santa Dulce dos Pobres, a primeira santa nascida no Brasil. Seu dia é 13 de agosto."],
+  qs:[{q:"Em que cidade nasceu Santa Dulce dos Pobres?", o:["Salvador","Aparecida","Belém"], e:"Em Salvador, na Bahia."},
+      {q:"Onde Irmã Dulce abrigou os doentes em 1949?", o:["No galinheiro do convento","Numa escola","Num navio"], e:"No galinheiro do convento, que depois virou hospital."},
+      {q:"Como o povo chamava Irmã Dulce?", o:["Anjo Bom da Bahia","Estrela do Norte","Mãe dos navegantes"], e:"Anjo Bom da Bahia."},
+      {q:"Em que dia a Igreja lembra Santa Dulce dos Pobres?", o:["13 de agosto","13 de junho","13 de maio"], e:"No dia 13 de agosto."}],
+  gift:"uma caixa de curativos", room:{nm:"Enfermaria", fx:"As viagens ficam mais curtas.", t:"speed", v:0.8}},
+ {id:"juandiego", nm:"São Juan Diego", place:"Guadalupe, México", tier:3, x:140, y:204,
+  story:["Em dezembro de 1531, no México, o indígena Juan Diego caminhava pela colina do Tepeyac quando viu uma Senhora que falava com ternura, na língua dele.",
+         "Ela pediu que se construísse ali uma igreja. O bispo quis um sinal. Então Nossa Senhora mandou Juan Diego colher rosas no alto da colina, em pleno inverno, e levá-las no manto.",
+         "Quando ele abriu o manto diante do bispo, as rosas caíram e a imagem de Nossa Senhora apareceu estampada no tecido. Ela está até hoje na Basílica de Guadalupe. Nossa Senhora de Guadalupe é celebrada em 12 de dezembro."],
+  qs:[{q:"Em que país Nossa Senhora apareceu a Juan Diego?", o:["México","Peru","Espanha"], e:"No México, na colina do Tepeyac."},
+      {q:"Que flores Juan Diego colheu em pleno inverno?", o:["Rosas","Girassóis","Orquídeas"], e:"Rosas, que ele levou no manto."},
+      {q:"Onde apareceu a imagem de Nossa Senhora de Guadalupe?", o:["No manto de Juan Diego","Numa pedra","Num livro"], e:"No manto de Juan Diego, guardado até hoje na Basílica."},
+      {q:"Em que dia celebramos Nossa Senhora de Guadalupe?", o:["12 de dezembro","12 de outubro","2 de fevereiro"], e:"No dia 12 de dezembro."}],
+  gift:"tintas e pincéis", room:{nm:"Ateliê de pintura", fx:"A despensa guarda 4 pães a mais.", t:"cap", v:4}},
+ {id:"calcuta", nm:"Santa Teresa de Calcutá", place:"Calcutá, Índia", tier:3, x:842, y:252,
+  story:["Ela nasceu em Skopje, na atual Macedônia do Norte, e se chamava Agnes. Aos 18 anos, deixou sua casa para ser missionária e foi enviada à Índia.",
+         "Foi professora por muitos anos. Um dia, numa viagem de trem, sentiu o chamado de Jesus para servir os mais pobres entre os pobres. Fundou, em Calcutá, as Missionárias da Caridade.",
+         "Com seu sári branco de listras azuis, cuidava dos doentes abandonados nas ruas. Recebeu o Prêmio Nobel da Paz em 1979 e ensinava a fazer pequenas coisas com grande amor. Seu dia é 5 de setembro."],
+  qs:[{q:"Em que país Madre Teresa cuidou dos mais pobres?", o:["Índia","China","Egito"], e:"Na Índia, na cidade de Calcutá."},
+      {q:"Que congregação Madre Teresa fundou?", o:["As Missionárias da Caridade","As Clarissas","As Carmelitas"], e:"As Missionárias da Caridade."},
+      {q:"Que prêmio Madre Teresa recebeu em 1979?", o:["O Nobel da Paz","Uma medalha olímpica","Um prêmio de cinema"], e:"O Prêmio Nobel da Paz."},
+      {q:"Como era o sári de Madre Teresa?", o:["Branco com listras azuis","Todo vermelho","Todo preto"], e:"Branco com listras azuis."}],
+  gift:"cobertores para os hóspedes", room:{nm:"Hospedaria", fx:"A despensa guarda 6 pães a mais.", t:"cap", v:6}},
+ {id:"carlo", nm:"São Carlo Acutis", place:"Milão, Itália", tier:3, x:566, y:118,
+  story:["Carlo nasceu em Londres, em 1991, e cresceu em Milão, na Itália. Gostava de futebol, de bichos, de videogame e era craque em computador.",
+         "Desde a Primeira Comunhão, aos 7 anos, ia à Missa todos os dias. Ele dizia: “A Eucaristia é a minha autoestrada para o céu.” Usou a internet para montar uma exposição sobre os milagres eucarísticos.",
+         "Carlo ajudava os colegas e os pobres do bairro. Morreu aos 15 anos, em 2006, oferecendo seus sofrimentos pelo Papa e pela Igreja. Foi declarado santo em 2025, e seu corpo repousa em Assis."],
+  qs:[{q:"O que Carlo Acutis dizia sobre a Eucaristia?", o:["É a minha autoestrada para o céu","É só um costume antigo","É coisa de gente grande"], e:"“A Eucaristia é a minha autoestrada para o céu.”"},
+      {q:"Com quantos anos Carlo fez a Primeira Comunhão?", o:["7 anos","12 anos","15 anos"], e:"Aos 7 anos. Desde então, ia à Missa todos os dias."},
+      {q:"Sobre o que era a exposição que Carlo montou na internet?", o:["Os milagres eucarísticos","Os times de futebol","Os dinossauros"], e:"Sobre os milagres eucarísticos pelo mundo."},
+      {q:"Em que cidade repousa o corpo de São Carlo Acutis?", o:["Assis","Roma","Lisboa"], e:"Em Assis, a cidade de São Francisco."}],
+  gift:"um computador para os estudos", room:{nm:"Sala de estudos", fx:"Cada resposta certa na Hora do sino vale 1 estrela a mais.", t:"star", v:1}}
+];
+const byId = id => D.find(d=>d.id===id);
+const GERAL = [ // no Mosteiro, saem as duas que repetem as histórias (filtro logo abaixo)
+    {q:"Quantos apóstolos Jesus escolheu?", o:["12","7","40"], e:"Jesus escolheu 12 apóstolos."},
+    {q:"Em qual cidade Jesus nasceu?", o:["Belém","Nazaré","Roma"], e:"Jesus nasceu em Belém. Ele cresceu em Nazaré."},
+    {q:"Qual é o primeiro livro da Bíblia?", o:["Gênesis","Apocalipse","Salmos"], e:"Gênesis, que conta a criação do mundo."},
+    {q:"Quantos Evangelhos existem na Bíblia?", o:["4","2","10"], e:"São 4: Mateus, Marcos, Lucas e João."},
+    {q:"Na parábola do semeador, onde a semente deu muito fruto?", o:["Na terra boa","Entre as pedras","No meio dos espinhos"], e:"Na terra boa! Jesus fala do coração que escuta a Palavra, a compreende e dá fruto (Mt 13,23)."},
+    {q:"Em Pentecostes, quem desceu sobre os apóstolos?", o:["O Espírito Santo","Um anjo","Moisés"], e:"O Espírito Santo desceu sobre os apóstolos reunidos com Maria (At 1,14; 2,1-4)."},
+    {q:"Qual é a cor usada na liturgia do tempo do Advento?", o:["Roxo","Vermelho","Verde"], e:"Roxo, a cor da espera e da preparação para o Natal."},
+    {q:"Quem construiu a arca para salvar a família e os animais do dilúvio?", o:["Noé","Moisés","Abraão"], e:"Noé confiou em Deus e construiu a arca (Gn 6-9)."},
+    {q:"Quem recebeu de Deus os Dez Mandamentos no monte Sinai?", o:["Moisés","Davi","Elias"], e:"Moisés recebeu os Dez Mandamentos no monte Sinai (Ex 20)."},
+    {q:"Qual oração Jesus ensinou aos seus discípulos?", o:["O Pai-Nosso","A Salve-Rainha","O Santo Anjo"], e:"Jesus ensinou o Pai-Nosso (Mt 6,9-13)."},
+    {q:"O que celebramos no domingo de Páscoa?", o:["A ressurreição de Jesus","O nascimento de Jesus","O batismo de Jesus"], e:"Na Páscoa celebramos Jesus ressuscitado, vivo para sempre!"},
+    {q:"Quem são as três Pessoas da Santíssima Trindade?", o:["Pai, Filho e Espírito Santo","Jesus, Maria e José","Pedro, Tiago e João"], e:"Um só Deus em três Pessoas: Pai, Filho e Espírito Santo."},
+    {q:"Como se chamam os pais de Nossa Senhora?", o:["São Joaquim e Sant’Ana","São Zacarias e Santa Isabel","São José e Santa Marta"], e:"São Joaquim e Sant’Ana, os avós de Jesus, lembrados em 26 de julho."},
+    {q:"A qual apóstolo Jesus disse: “Tu és Pedro, e sobre esta pedra edificarei a minha Igreja”?", o:["São Pedro","São João","São Tomé"], e:"Foi a São Pedro (Mt 16,18), o primeiro Papa."},
+    {q:"Na Missa, o pão e o vinho se tornam o quê?", o:["O Corpo e o Sangue de Jesus","Um símbolo de amizade","Pão e suco abençoados"], e:"Na consagração, o pão e o vinho se tornam o Corpo e o Sangue de Jesus: é a Eucaristia."},
+    {q:"Qual é o primeiro sacramento que recebemos?", o:["O Batismo","A Crisma","O Matrimônio"], e:"O Batismo, que nos faz filhos de Deus e membros da Igreja."},
+    {q:"Quem venceu o gigante Golias com uma funda e uma pedra?", o:["Davi","Sansão","Josué"], e:"O jovem Davi confiou em Deus e venceu Golias (1Sm 17)."},
+    {q:"Na parábola de Jesus, quem parou para cuidar do homem ferido na estrada?", o:["O bom samaritano","Um soldado romano","Um pescador"], e:"O bom samaritano (Lc 10,25-37). Jesus ensina a cuidar de quem precisa."},
+    {q:"Quantos dias dura a Quaresma, o tempo de preparação para a Páscoa?", o:["40 dias","7 dias","100 dias"], e:"São 40 dias, lembrando os 40 dias de Jesus no deserto."},
+    {q:"Com quantos pães e peixes Jesus alimentou a multidão?", o:["5 pães e 2 peixes","12 pães e 7 peixes","1 pão e 1 peixe"], e:"Um menino ofereceu 5 pães e 2 peixes, e Jesus alimentou a multidão (Jo 6,9-13)."},
+    {q:"Santa Teresinha do Menino Jesus viveu no Carmelo de qual cidade?", o:["Lisieux, na França","Ávila, na Espanha","Assis, na Itália"], e:"Em Lisieux, na França. Ela ensinou o pequeno caminho: fazer tudo com muito amor."},
+    {q:"São Carlo Acutis dizia que a Eucaristia era o quê?", o:["A sua autoestrada para o céu","Um costume antigo","Uma lição de casa"], e:"Ele dizia: “A Eucaristia é a minha autoestrada para o céu.”"},
+    {q:"Que oração repetimos muitas vezes ao rezar o terço?", o:["A Ave-Maria","O Creio","A Salve-Rainha"], e:"A Ave-Maria. O terço é uma oração para contemplar a vida de Jesus com Maria."},
+    {q:"Quem foi visitar o Menino Jesus seguindo uma estrela?", o:["Os magos do Oriente","Os apóstolos","Os soldados de Herodes"], e:"Os magos vieram do Oriente e ofereceram ouro, incenso e mirra (Mt 2,1-12)."},
+    {q:"Em que dia da semana os cristãos se reúnem para celebrar a ressurreição do Senhor?", o:["Domingo","Quarta-feira","Sexta-feira"], e:"No domingo, o Dia do Senhor."}
+];
+const GERAL_SINO = GERAL.filter(q=>!/Teresinha|Carlo Acutis/.test(q.q));
+const TIERS = [
+  {nm:"Casinha de oração", rooms:0},
+  {nm:"Pequeno mosteiro",  rooms:2},
+  {nm:"Mosteiro",          rooms:5},
+  {nm:"Grande mosteiro",   rooms:8}
+];
+const TRIP_BREAD = [2,3,4,5], TRIP_SECS = [8,12,16,20], ROOM_STARS = [4,7,10,13];
+const HOME = {x:480, y:416};
+const pl = (n, um, muitos) => `${n} ${n===1?um:muitos}`;
+
+/* ---------- Estado ---------- */
+const KEY = "mosteiro-das-historias-v1";
+const fresh = () => ({pal:null, stars:0, bread:4, lastBread:Date.now(), gifts:{}, visited:{}, rooms:{}, trip:null, nextBell:Date.now()+20000, lvlSeen:0, ended:false, right:0});
+let S = load() || fresh();
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)||"null"); if (d && d.rooms) return Object.assign(fresh(), d); } catch(e){} return null; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const nRooms = () => Object.keys(S.rooms).length;
+const tierIdx = () => { let i=0; TIERS.forEach((t,k)=>{ if (nRooms()>=t.rooms) i=k; }); return i; };
+const fxSum = (t, base, mul) => D.reduce((a,d)=> S.rooms[d.id] && d.room.t===t ? (mul ? a*d.room.v : a+d.room.v) : a, base);
+const breadMs = () => 12000 * fxSum("rate",1,true);
+const breadCap = () => 8 + fxSum("cap",0,false);
+const bellStar = () => 1 + fxSum("star",0,false);
+const tripSecs = d => Math.max(4, Math.round(TRIP_SECS[d.tier] * fxSum("speed",1,true)));
+const palName = () => S.pal==="teresinha" ? "Teresinha" : "Carlo";
+const palImg = () => IMG(S.pal||"carlo");
+
+/* ---------- Efeitos ---------- */
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hide"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hide"),2800); }
+function floatAt(el, txt, color){
+  if (!el) return; const r = el.getBoundingClientRect();
+  const f = document.createElement("div"); f.className="float"; f.textContent=txt; f.style.color=color;
+  f.style.left = (r.left + r.width/2 - 20) + "px"; f.style.top = (r.top + 4) + "px";
+  document.body.appendChild(f); setTimeout(()=>f.remove(), 1000);
+}
+let AC=null;
+function beep(freqs, type="triangle", gap=0.07, vol=0.07){
+  try { AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if (AC.state==="suspended") AC.resume();
+    freqs.forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; const t=AC.currentTime+i*gap; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0005,t+0.25); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+0.3); });
+  } catch(e){}
+}
+
+/* ---------- Modais ---------- */
+function openModal(html, cls=""){ $("mbox").className = "mbox " + cls; $("mbox").innerHTML = html; $("modal").hidden = false; const f = $("mbox").querySelector("button"); if (f) f.focus({preventScroll:true}); }
+let queue = [];
+function afterModal(){ const n = queue.shift(); if (n) n(); }
+function closeModal(){ $("modal").hidden = true; afterModal(); }
+$("modal").addEventListener("click", e=>{ if (e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("modal").hidden && S.pal && $("mbox").querySelector("[data-close]")) closeModal(); });
+
+/* ---------- Quiz ---------- */
+function runQuiz({kick, img, who, intro, qs, star, done}){
+  let i = 0, ok = 0; const marks = [];
+  const dots = () => `<span class="qdots">${qs.map((_,k)=>`<i class="${marks[k]===true?"ok":marks[k]===false?"no":""}"></i>`).join("")}</span>`;
+  const show = () => {
+    const q = qs[i], opts = shuffleA(q.o);
+    openModal(`<img class="qimg" src="${img}" alt="${esc(who)}"><div class="mt"><span class="kick">${esc(kick)} · pergunta ${i+1} de ${qs.length}</span>${dots()}
+      ${i===0&&intro?`<p style="color:var(--muted);font-size:14px">${esc(intro)}</p>`:""}
+      <h2 style="font-size:23px">${esc(q.q)}</h2></div>
+      <div class="qopts">${opts.map(o=>`<button class="btn qopt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      <div class="qfb" id="qfb" hidden></div>`, "quiz");
+    $("mbox").querySelectorAll(".qopt").forEach(b=>b.onclick = () => {
+      if ($("mbox").dataset.ans) return; $("mbox").dataset.ans = "1";
+      const right = b.dataset.o === q.o[0];
+      $("mbox").querySelectorAll(".qopt").forEach(x=>{ x.disabled = true; if (x.dataset.o===q.o[0]) x.classList.add("right"); else if (x===b) x.classList.add("wrong"); });
+      marks[i] = right;
+      if (right) { ok++; S.stars += star; S.right++; beep([523,659,784]); floatAt(b, `+${star} ★`, "#b98412"); hud(); save(); }
+      else beep([330,262],"sawtooth",0.12,0.05);
+      const fb = $("qfb"); fb.hidden = false; fb.className = "qfb" + (right?"":" bad");
+      fb.innerHTML = `<b>${right?`Isso! +${star} ${star>1?"estrelas":"estrela"}.`:`A resposta é: ${esc(q.o[0])}.`}</b> ${esc(q.e)}<div class="row" style="margin-top:8px"><button class="btn" id="qnext">${i<qs.length-1?"Próxima pergunta":"Ver resultado"}</button></div>`;
+      $("qnext").focus({preventScroll:true});
+      $("qnext").onclick = () => { delete $("mbox").dataset.ans; i++; if (i<qs.length) show(); else { $("modal").hidden = true; done(ok, qs.length); } };
+    });
+  };
+  delete $("mbox").dataset.ans; show();
+}
+function bellQuiz(){
+  if (Date.now() < S.nextBell || !S.pal || !$("modal").hidden) return;
+  S.nextBell = Date.now() + 60000; save();
+  const st = bellStar();
+  runQuiz({kick:"Hora do sino", img:palImg(), who:palName(), star:st,
+    intro:`O sino tocou! ${palName()} trouxe 3 perguntas. Cada acerto vale ${st} ${st>1?"estrelas":"estrela"}.`,
+    qs:shuffleA(GERAL_SINO).slice(0,3),
+    done:(ok,n)=>{ openModal(`<img class="big" src="${palImg()}" alt=""><div class="mt"><span class="kick">Hora do sino</span><h2>${ok} de ${n} certas!</h2><p>${ok?`Você ganhou ${ok*st} ${ok*st>1?"estrelas":"estrela"}.`:"Errando também se aprende."} O sino toca de novo em 1 minuto.</p></div><div class="acts"><button class="btn" data-close>Voltar ao mosteiro</button></div>`); refresh(); }});
+}
+$("bellBtn").addEventListener("click", bellQuiz);
+function renderBell(){
+  const left = Math.ceil((S.nextBell - Date.now())/1000), b = $("bellBtn"), ready = left <= 0;
+  b.disabled = !ready; b.classList.toggle("ready", ready);
+  $("bellTxt").textContent = ready ? "Hora do sino" : `O sino toca em ${left}s`;
+}
+
+/* ---------- Viagens ---------- */
+function startTrip(id){
+  const d = byId(id); if (!d || S.trip || d.tier>tierIdx()) return;
+  const cost = TRIP_BREAD[d.tier];
+  if (S.bread < cost) { toast(`Faltam pães para essa viagem. A despensa enche com o tempo.`); return; }
+  S.bread -= cost; S.trip = {id, at:Date.now(), dur:tripSecs(d)*1000};
+  beep([392,494,587,784]); toast(`Boa viagem! Rumo a ${d.place}.`);
+  showTab("viagens"); refresh(true);
+}
+function tripState(){
+  if (!S.trip) return null;
+  const el = Date.now()-S.trip.at, p = Math.min(1, el/S.trip.dur);
+  return {d:byId(S.trip.id), p, left:Math.max(0,Math.ceil((S.trip.dur-el)/1000)), arrived:p>=1};
+}
+function arrive(){
+  const t = tripState(); if (!t || !t.arrived || !$("modal").hidden) return;
+  const d = t.d; S.trip = null; save();
+  beep([523,659,784,1046]);
+  tellStory(d, true);
+}
+function tellStory(d, quizAfter){
+  let i = 0;
+  const show = () => {
+    const last = i===d.story.length-1;
+    openModal(`<img class="big" src="${IMG(d.id)}" alt="${esc(d.nm)}">
+      <div class="mt"><span class="kick">${esc(d.place)}</span><h2>${esc(d.nm)}</h2>
+      <span class="pages">${d.story.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</span>
+      <p class="story">${esc(d.story[i])}</p></div>
+      <div class="acts">${i>0?`<button class="btn soft" id="sprev">Voltar</button>`:""}<button class="btn ${last?"sun":""}" id="snext">${last?(quizAfter?"Responder às perguntas":"Fechar o livro"):"Continuar a história"}</button></div>`);
+    if (i>0) $("sprev").onclick = ()=>{ i--; show(); };
+    $("snext").focus({preventScroll:true});
+    $("snext").onclick = ()=>{ if (!last) { i++; show(); return; } if (quizAfter) storyQuiz(d); else closeModal(); };
+  };
+  show();
+}
+function storyQuiz(d){
+  const first = !S.gifts[d.id], star = first ? 2 : 1;
+  runQuiz({kick:d.nm, img:IMG(d.id), who:d.nm, star,
+    intro: first ? `Acerte 2 de 3 para levar a lembrança: ${d.gift}.` : `Você já tem a lembrança daqui. Cada acerto ainda vale 1 estrela.`,
+    qs:shuffleA(d.qs).slice(0,3),
+    done:(ok,n)=>{
+      S.visited[d.id] = true;
+      if (first && ok>=2) {
+        S.gifts[d.id] = Date.now(); save(); beep([523,659,784,1046,1318],"triangle",0.08);
+        openModal(`<img class="big" src="${IMG(d.id)}" alt="${esc(d.nm)}"><div class="mt"><span class="kick">Lembrança da viagem</span><h2>${ok} de ${n} certas!</h2><p>Você traz para casa ${esc(d.gift)}.</p><p class="fx">Agora dá para abrir no mosteiro: ${esc(d.room.nm)} (${ROOM_STARS[d.tier]} estrelas).</p></div><div class="acts"><button class="btn" data-close>Voltar ao mosteiro</button></div>`);
+        showTab("mosteiro");
+      } else if (first) {
+        openModal(`<img class="big" src="${IMG(d.id)}" alt="${esc(d.nm)}"><div class="mt"><span class="kick">Quase lá</span><h2>Você acertou ${ok} de ${n}</h2><p>Errando também se aprende. As estrelas que você ganhou ficam com você. Quer ouvir a história de novo e tentar outra vez?</p></div><div class="acts"><button class="btn soft" data-close>Depois</button><button class="btn" id="again">Ouvir de novo</button></div>`);
+        $("again").onclick = ()=>tellStory(d, true);
+      } else {
+        openModal(`<img class="big" src="${IMG(d.id)}" alt="${esc(d.nm)}"><div class="mt"><span class="kick">Visita de amigo</span><h2>${ok} de ${n} certas!</h2><p>Que bom rever ${esc(d.nm)}. A história já está guardada no seu livro.</p></div><div class="acts"><button class="btn" data-close>Voltar ao mosteiro</button></div>`);
+      }
+      refresh();
+    }});
+}
+function destModal(id){
+  const d = byId(id), lock = d.tier>tierIdx(), cost = TRIP_BREAD[d.tier], got = !!S.gifts[d.id];
+  openModal(`<img class="big" src="${IMG(d.id)}" alt="${esc(d.nm)}" ${lock?'style="filter:grayscale(1) opacity(.5)"':""}>
+    <div class="mt"><span class="kick">${esc(d.place)}</span><h2>${esc(d.nm)}</h2>
+    ${lock?`<p>Esta viagem é longa. Ela abre quando a nossa casa virar ${TIERS[d.tier].nm} (${TIERS[d.tier].rooms} lugares abertos).</p>`
+          :`<p>${got?"Você já trouxe a lembrança daqui. Dá para visitar de novo e ganhar estrelas.":`Lembrança para trazer: ${esc(d.gift)}.`}</p><p class="fx">Viagem: ${cost} pães · ${tripSecs(d)} segundos</p>`}</div>
+    <div class="acts"><button class="btn soft" data-close>Fechar</button>${lock?"":`<button class="btn sun" id="go" ${S.trip||S.bread<cost?"disabled":""}>${S.trip?"Já estamos viajando":S.bread<cost?"Faltam pães":"Partir!"}</button>`}</div>`);
+  if (!lock) $("go").onclick = ()=>{ $("modal").hidden = true; startTrip(id); };
+}
+
+/* ---------- Mapa ---------- */
+function renderMap(){
+  const st = tierIdx(), t = tripState();
+  let s = `<svg viewBox="0 0 960 460" role="img" aria-label="Mapa das viagens">
+  <rect width="960" height="460" fill="#bfe3f5"/>
+  <g fill="#ffffff" opacity=".5"><ellipse cx="350" cy="90" rx="40" ry="8"/><ellipse cx="740" cy="380" rx="46" ry="8"/><ellipse cx="90" cy="400" rx="36" ry="7"/></g>
+  <path d="M60 150 Q90 110 170 130 Q220 150 200 210 Q230 250 290 262 Q350 280 330 350 Q310 420 262 430 Q230 400 236 340 Q200 300 150 280 Q90 250 60 150z" fill="#bfe0a2" stroke="#8fc276" stroke-width="3"/>
+  <path d="M380 110 Q430 70 520 80 Q640 70 700 130 Q720 200 680 290 Q600 320 540 290 Q470 300 400 290 Q360 220 380 110z" fill="#cfe7ae" stroke="#8fc276" stroke-width="3"/>
+  <path d="M760 150 Q830 110 910 160 Q940 230 890 300 Q820 330 780 280 Q740 220 760 150z" fill="#bfe0a2" stroke="#8fc276" stroke-width="3"/>
+  <g font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#4f8a3c" opacity=".8"><text x="110" y="168">Américas</text><text x="600" y="104">Europa</text><text x="812" y="186">Ásia</text></g>`;
+  D.forEach(d=>{ const lock = d.tier>st; s += `<path d="M${HOME.x} ${HOME.y} Q${(HOME.x+d.x)/2} ${Math.min(HOME.y,d.y)-40} ${d.x} ${d.y}" fill="none" stroke="${S.gifts[d.id]?"#f2b632":"#ffffff"}" stroke-width="${S.gifts[d.id]?3:2}" stroke-dasharray="${S.gifts[d.id]?"0":"5 7"}" opacity="${lock?.35:.9}"/>`; });
+  s += `<g><circle cx="${HOME.x}" cy="${HOME.y}" r="26" fill="#fff" stroke="#2a2350" stroke-width="3"/><path d="M${HOME.x-13} ${HOME.y+12}v-16l13-11 13 11v16z" fill="#f7e9c8" stroke="#2a2350" stroke-width="2"/><path d="M${HOME.x} ${HOME.y-26}v10M${HOME.x-4} ${HOME.y-22}h8" stroke="#b98412" stroke-width="2.5" stroke-linecap="round"/><rect x="${HOME.x-4}" y="${HOME.y}" width="8" height="12" fill="#5a48b8"/><text x="${HOME.x}" y="${HOME.y+42}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#2a2350">nosso mosteiro</text></g>`;
+  D.forEach(d=>{
+    const lock = d.tier>st, got = !!S.gifts[d.id];
+    s += `<g class="pin ${lock?"lock":""}" tabindex="0" role="button" data-pin="${d.id}" aria-label="${esc(d.nm)}, ${esc(d.place)}${lock?", ainda fechado":""}">
+      <circle class="ring" cx="${d.x}" cy="${d.y}" r="21" fill="${lock?"#e4e0ea":"#fff"}" stroke="${got?"#f2b632":lock?"#b5afc2":"#5a48b8"}" stroke-width="3.5"/>
+      <clipPath id="c-${d.id}"><circle cx="${d.x}" cy="${d.y}" r="18"/></clipPath>
+      <image href="${IMG(d.id)}" x="${d.x-21}" y="${d.y-20}" width="42" height="42" preserveAspectRatio="xMidYMin slice" clip-path="url(#c-${d.id})" ${lock?'opacity=".25"':""}/>
+      ${got?`<circle cx="${d.x+16}" cy="${d.y-16}" r="8" fill="#f2b632" stroke="#fff" stroke-width="2"/><path d="M${d.x+12.5} ${d.y-16}l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:""}
+      <text x="${d.x}" y="${d.y+34}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#2a2350" paint-order="stroke" stroke="#ffffffd0" stroke-width="3">${esc(d.place.split(",")[0])}</text></g>`;
+  });
+  s += `<g id="traveler"></g></svg>`;
+  $("map").innerHTML = s; moveTraveler();
+}
+function moveTraveler(){
+  const g = document.getElementById("traveler"); if (!g) return;
+  const t = tripState(); if (!t) { g.innerHTML = ""; return; }
+  const d = t.d, p = t.p, cx = (HOME.x+d.x)/2, cy = Math.min(HOME.y,d.y)-40;
+  const x = (1-p)*(1-p)*HOME.x + 2*(1-p)*p*cx + p*p*d.x, y = (1-p)*(1-p)*HOME.y + 2*(1-p)*p*cy + p*p*d.y;
+  g.innerHTML = `<circle cx="${x}" cy="${y}" r="17" fill="#f2b632" stroke="#fff" stroke-width="3"/><image href="${palImg()}" x="${x-17}" y="${y-15}" width="34" height="56" clip-path="circle(15px at 17px 15px)"/>`;
+}
+function pinClick(e){ const l = e.target.closest("[data-pin]"); if (!l) return; if (e.type==="keydown" && e.key!=="Enter" && e.key!==" ") return; e.preventDefault(); destModal(l.dataset.pin); }
+$("map").addEventListener("click", pinClick); $("map").addEventListener("keydown", pinClick);
+function renderDests(){
+  const st = tierIdx();
+  $("dests").innerHTML = D.map(d=>{
+    const lock = d.tier>st, got = !!S.gifts[d.id], cost = TRIP_BREAD[d.tier];
+    return `<div class="bcard ${lock?"lock":""} ${got?"done":""}"><img src="${IMG(d.id)}" alt="">
+      <div><h3>${esc(d.nm)}</h3><p>${esc(d.place)}${lock?`<br>Abre quando a casa virar ${TIERS[d.tier].nm}.`:got?`<br>Lembrança já está no mosteiro.`:`<br>Lembrança: ${esc(d.gift)}.`}</p>
+      ${lock?"":`<button class="btn small ${!S.trip&&S.bread>=cost?"sun":""}" data-go="${d.id}" ${S.trip||S.bread<cost?"disabled":""}>${got?"Visitar de novo":"Partir"} · ${cost} pães</button>`}</div></div>`;
+  }).join("");
+}
+$("dests").addEventListener("click", e=>{ const b=e.target.closest("[data-go]"); if (b) startTrip(b.dataset.go); });
+
+/* ---------- Lugares do mosteiro ---------- */
+function renderRooms(){
+  const st = tierIdx();
+  $("rooms").innerHTML = D.map(d=>{
+    const done = !!S.rooms[d.id], got = !!S.gifts[d.id], lock = d.tier>st, cost = ROOM_STARS[d.tier];
+    return `<div class="bcard ${done?"done":""} ${!got&&!done?"lock":""}" id="r-${d.id}"><img src="${IMG(d.id)}" alt="">
+      <div><h3>${esc(d.room.nm)}</h3><p>${done||got?`Lembrança de ${esc(d.nm)}: ${esc(d.gift)}.`:lock?`Precisa de uma viagem que ainda não abriu.`:`Viaje até ${esc(d.place.split(",")[0])} para trazer a lembrança.`}</p>
+      <div class="fx">${esc(d.room.fx)}</div>
+      ${done?`<span class="ok">Aberto ✓</span>`:got?`<button class="btn small ${S.stars>=cost?"sun":""}" data-room="${d.id}" ${S.stars<cost?"disabled":""}>Abrir · ${cost} estrelas</button>`:""}</div></div>`;
+  }).join("");
+}
+$("rooms").addEventListener("click", e=>{
+  const b = e.target.closest("[data-room]"); if (!b) return;
+  const d = byId(b.dataset.room), cost = ROOM_STARS[d.tier];
+  if (!d || S.rooms[d.id] || !S.gifts[d.id] || S.stars<cost) return;
+  S.stars -= cost; S.rooms[d.id] = Date.now();
+  beep([523,659,784,1046,784,1046],"triangle",0.09,0.08);
+  refresh(false, d.id);
+  $("town").scrollIntoView({behavior:"smooth", block:"center"});
+  openModal(`<img class="big" src="${IMG(d.id)}" alt="${esc(d.nm)}"><div class="mt"><span class="kick">Lugar novo no mosteiro</span><h2>${esc(d.room.nm)}</h2><p>Com ${esc(d.gift)}, o mosteiro ganhou um lugar novo, que lembra a história de ${esc(d.nm)}.</p><p class="fx">${esc(d.room.fx)}</p></div><div class="acts"><button class="btn" data-close>Que alegria!</button></div>`);
+  if (nRooms()===D.length && !S.ended) queue.push(endModal);
+});
+function levelModal(i){
+  openModal(`<img class="big" src="${palImg()}" alt=""><div class="mt"><span class="kick">A casa cresceu</span><h2>Agora somos um ${TIERS[i].nm}!</h2><p>Com ${nRooms()} lugares abertos, mais gente vem rezar e trabalhar conosco.</p><p class="fx">Viagens novas abriram no mapa: ${D.filter(d=>d.tier===i).map(d=>d.place.split(",")[0]).join(", ")}.</p></div><div class="acts"><button class="btn" data-close>Vamos viajar!</button></div>`);
+}
+function endModal(){
+  S.ended = true; save();
+  const faces = D.map(d=>`<img src="${IMG(d.id)}" alt="" style="height:60px;width:auto">`).join("");
+  openModal(`<div class="mt" style="justify-items:center"><span class="kick">Festa no mosteiro</span><h2>O mosteiro está completo!</h2><div class="row" style="justify-content:center;gap:2px">${faces}</div>
+    <p>Você viajou, ouviu, aprendeu e trouxe de cada santo uma lembrança. Cada lugar do mosteiro conta agora uma história de amizade com Deus.</p>
+    <p class="quote">O salmo canta como é bom e agradável os irmãos viverem unidos (Sl 133(132),1).</p>
+    <p style="color:var(--muted);font-size:14px">As viagens continuam abertas: dá para visitar os amigos de novo.</p></div>
+    <div class="acts" style="justify-content:center"><button class="btn sun" data-close>Continuar no mosteiro</button></div>`, "choose");
+}
+
+/* ---------- Livro ---------- */
+function renderAlbum(){
+  $("album").innerHTML = D.map(d=>{ const v = !!S.visited[d.id];
+    return `<button class="saint ${v?"":"lock"}" data-al="${d.id}" ${v?"":"disabled"}><img src="${IMG(d.id)}" alt="${v?esc(d.nm):"História ainda não ouvida"}"><b>${v?esc(d.nm):"???"}</b><small>${v?esc(d.place):"Viaje para conhecer"}</small></button>`; }).join("");
+}
+$("album").addEventListener("click", e=>{ const b=e.target.closest("[data-al]"); if (b && !b.disabled) tellStory(byId(b.dataset.al), false); });
+
+/* ---------- Cena do mosteiro ---------- */
+const hs = (x,y,w,h,wall,roof,extra="") => `<ellipse cx="${x}" cy="${y}" rx="${w*0.62}" ry="6" fill="#00000016"/><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" fill="${wall}" stroke="#00000022" stroke-width="1.5"/><path d="M${x-w/2-6} ${y-h+2}L${x} ${y-h-22}L${x+w/2+6} ${y-h+2}z" fill="${roof}"/><rect x="${x-6}" y="${y-20}" width="12" height="20" rx="6" fill="#5a3620"/>${extra}`;
+const ART = {
+  bento:(x,y)=>`<rect x="${x-58}" y="${y-30}" width="116" height="36" rx="8" fill="#9a6a44"/>${[0,1,2].map(r=>`<path d="M${x-50} ${y-22+r*11}h100" stroke="#6b4428" stroke-width="3"/>`+[0,1,2,3,4,5].map(c=>`<circle cx="${x-44+c*18}" cy="${y-25+r*11}" r="4.5" fill="${["#5fae4a","#e8813a","#7cc35e"][(r+c)%3]}"/>`).join("")).join("")}`,
+  francisco:(x,y)=>`${[-34,0,34].map((d,i)=>`<rect x="${x+d-3}" y="${y-30}" width="6" height="30" fill="#8a5a3b"/><circle cx="${x+d}" cy="${y-42}" r="${18+i%2*3}" fill="#4c9a3a"/><circle cx="${x+d-6}" cy="${y-48}" r="8" fill="#6fc04f"/>`).join("")}<path d="M${x-12} ${y-78}q5-6 10 0q5-6 10 0" stroke="#2a2350" stroke-width="2" fill="none"/><path d="M${x+22} ${y-66}q4-5 8 0q4-5 8 0" stroke="#2a2350" stroke-width="2" fill="none"/>`,
+  antonio:(x,y)=>hs(x,y,62,38,"#f3d9a8","#b5532f",`<rect x="${x+14}" y="${y-74}" width="10" height="22" fill="#9a8a78"/><circle cx="${x+19}" cy="${y-82}" r="6" fill="#ffffffb0"/><circle cx="${x+25}" cy="${y-92}" r="8" fill="#ffffff90"/><ellipse cx="${x-18}" cy="${y-26}" rx="9" ry="6" fill="#d9a05b" stroke="#9a6a30"/>`),
+  teresinha:(x,y)=>`${[-40,-14,12,38].map((d,i)=>`<ellipse cx="${x+d}" cy="${y-12}" rx="15" ry="13" fill="#4c9a3a"/>`+[[-6,-16],[5,-10],[-2,-4],[8,-20]].map(([a,b],k)=>`<circle cx="${x+d+a}" cy="${y+b}" r="4" fill="${["#d9506b","#f08aa0","#ffffff","#d43b58"][(i+k)%4]}"/>`).join("")).join("")}`,
+  dombosco:(x,y)=>`<path d="M${x-30} ${y}V${y-52}H${x+30}V${y}" stroke="#8a5a3b" stroke-width="5" fill="none"/><path d="M${x-10} ${y-52}v30M${x+10} ${y-52}v30" stroke="#6c6584" stroke-width="2"/><rect x="${x-14}" y="${y-24}" width="28" height="5" rx="2" fill="#d9506b"/><circle cx="${x+48}" cy="${y-9}" r="9" fill="#fff" stroke="#2a2350" stroke-width="2"/><path d="M${x+42} ${y-9}h12M${x+48} ${y-15}v12" stroke="#2a2350" stroke-width="1.5"/>`,
+  aparecida:(x,y)=>`<ellipse cx="${x}" cy="${y-8}" rx="70" ry="20" fill="#7cc3ea" stroke="#4f9fd0" stroke-width="2"/><path d="M${x-40} ${y-10}q8-5 16 0M${x+16} ${y-2}q8-5 16 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M${x-22} ${y-14}h44l-8 10h-28z" fill="#9a6a44" stroke="#6b4428" stroke-width="1.5"/><path d="M${x} ${y-14}v-22l14 16z" fill="#fff" stroke="#b9b4ad"/>`,
+  bernadette:(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="7" fill="#00000016"/><path d="M${x-30} ${y}h60l-6-16h-48z" fill="#bcb3a2" stroke="#8d8372" stroke-width="2"/><ellipse cx="${x}" cy="${y-16}" rx="24" ry="5" fill="#7cc3ea"/><rect x="${x-4}" y="${y-40}" width="8" height="24" fill="#bcb3a2" stroke="#8d8372"/><path d="M${x} ${y-42}q-14 6-16 20M${x} ${y-42}q14 6 16 20" stroke="#7cc3ea" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  fatima:(x,y)=>hs(x,y,46,40,"#ffffff","#3f6fc4",`<path d="M${x} ${y-80}v16M${x-6} ${y-74}h12" stroke="#b98412" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y-34}" r="5" fill="#f2b632"/>`),
+  dulce:(x,y)=>hs(x,y,70,40,"#ffffff","#5fae4a",`<rect x="${x-28}" y="${y-34}" width="14" height="14" rx="3" fill="#5fae4a"/><path d="M${x-21} ${y-31}v8M${x-25} ${y-27}h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="${x+14}" y="${y-32}" width="12" height="11" fill="#bfe3f5" stroke="#b9b4ad"/>`),
+  juandiego:(x,y)=>hs(x,y,58,38,"#ffe2c4","#8e5ad0",`<rect x="${x-24}" y="${y-33}" width="14" height="16" fill="#fff" stroke="#8a5a3b" stroke-width="2"/><circle cx="${x-17}" cy="${y-25}" r="4" fill="#d9506b"/><rect x="${x+12}" y="${y-32}" width="12" height="11" fill="#bfe3f5" stroke="#b9b4ad"/>`),
+  calcuta:(x,y)=>hs(x,y,84,42,"#f7e9c8","#3f6fc4",`${[-30,-16,16,30].map(d=>`<rect x="${x+d-5}" y="${y-34}" width="10" height="11" fill="#bfe3f5" stroke="#b9b4ad"/>`).join("")}<path d="M${x-42} ${y-12}h84" stroke="#3f6fc4" stroke-width="2"/>`),
+  carlo:(x,y)=>hs(x,y,60,38,"#e9e2f5","#d8322f",`<rect x="${x-24}" y="${y-33}" width="18" height="13" rx="2" fill="#2a2350"/><rect x="${x-22}" y="${y-31}" width="14" height="9" fill="#7cc3ea"/><rect x="${x+10}" y="${y-32}" width="12" height="11" fill="#bfe3f5" stroke="#b9b4ad"/>`)
+};
+const POS = {fatima:[118,268], francisco:[262,266], juandiego:[700,272], dulce:[836,276], bento:[120,340], antonio:[300,346], calcuta:[668,346], carlo:[822,348], aparecida:[160,404], bernadette:[372,402], teresinha:[590,404], dombosco:[790,404]};
+function renderTown(newId){
+  const st = tierIdx();
+  let s = `<svg viewBox="0 0 960 420" role="img" aria-label="O mosteiro: ${TIERS[st].nm}">
+  <defs><linearGradient id="sk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#fff3dc"/></linearGradient></defs>
+  <rect width="960" height="420" fill="url(#sk)"/>
+  <circle cx="820" cy="76" r="34" fill="#f2b632"/><circle cx="820" cy="76" r="48" fill="#f2b63230"/>
+  <g fill="#fff"><ellipse cx="200" cy="64" rx="46" ry="15"/><ellipse cx="232" cy="54" rx="28" ry="14"/><ellipse cx="560" cy="48" rx="40" ry="12"/></g>
+  <path d="M0 210 Q160 120 330 190 T640 180 Q800 120 960 190 V420 H0z" fill="#b9d6a0"/>
+  <path d="M0 250 Q240 210 480 232 T960 226 V420 H0z" fill="#9ccb7c"/>
+  <path d="M400 420 Q440 360 470 318 H490 Q520 360 560 420z" fill="#e9d3a6"/>`;
+  // capela central (sempre) e muros que crescem
+  const cx = 480, cy = 312;
+  if (st>=1) s += `<rect x="${cx-150}" y="${cy-44}" width="300" height="44" fill="#e3d6bb" stroke="#a89a80" stroke-width="2"/>${[-130,-96,-62,62,96,130].map(d=>`<path d="M${cx+d-9} ${cy}v-22a9 9 0 0 1 18 0v22z" fill="#8a7a62"/>`).join("")}<path d="M${cx-158} ${cy-42}h316l-10-14h-296z" fill="#b5532f"/>`;
+  if (st>=2) s += `<rect x="${cx-190}" y="${cy-92}" width="42" height="92" fill="#e3d6bb" stroke="#a89a80" stroke-width="2"/><path d="M${cx-196} ${cy-90}L${cx-169} ${cy-122}L${cx-142} ${cy-90}z" fill="#b5532f"/><path d="M${cx-178} ${cy-56}v-16a9 9 0 0 1 18 0v16z" fill="#2a2350"/><circle cx="${cx-169}" cy="${cy-64}" r="5" fill="#f2b632"/>`;
+  if (st>=3) s += `<rect x="${cx+148}" y="${cy-92}" width="42" height="92" fill="#e3d6bb" stroke="#a89a80" stroke-width="2"/><path d="M${cx+142} ${cy-90}L${cx+169} ${cy-122}L${cx+196} ${cy-90}z" fill="#b5532f"/><rect x="${cx+160}" y="${cy-70}" width="18" height="22" rx="9" fill="#bfe3f5" stroke="#a89a80"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="8" fill="#00000016"/><rect x="${cx-52}" y="${cy-88}" width="104" height="88" fill="#f7efd9" stroke="#a89a80" stroke-width="2"/><path d="M${cx-60} ${cy-86}L${cx} ${cy-132}L${cx+60} ${cy-86}z" fill="#b5532f"/><rect x="${cx-12}" y="${cy-160}" width="24" height="34" fill="#f7efd9" stroke="#a89a80" stroke-width="2"/><path d="M${cx-16} ${cy-158}L${cx} ${cy-176}L${cx+16} ${cy-158}z" fill="#b5532f"/><path d="M${cx} ${cy-198}v22M${cx-8} ${cy-190}h16" stroke="#b98412" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy-142}" r="6" fill="#f2b632" stroke="#b98412"/><path d="M${cx-16} ${cy}v-36a16 16 0 0 1 32 0v36z" fill="#5a3620"/><circle cx="${cx}" cy="${cy-98}" r="11" fill="#7cc3ea" stroke="#a89a80" stroke-width="2"/><path d="M${cx} ${cy-109}v22M${cx-11} ${cy-98}h22" stroke="#a89a80" stroke-width="1.5"/>${[-34,34].map(d=>`<path d="M${cx+d-7} ${cy-34}v-20a7 7 0 0 1 14 0v20z" fill="#7cc3ea" stroke="#a89a80"/>`).join("")}`;
+  D.forEach(d=>{ const [x,y] = POS[d.id];
+    if (S.rooms[d.id]) s += `<g class="${newId===d.id?"bnew":""}">${ART[d.id](x,y)}</g>`;
+    else if (S.gifts[d.id]) s += `<g opacity=".9"><rect x="${x-38}" y="${y-36}" width="76" height="34" rx="10" fill="#ffffffc8" stroke="#5a48b8" stroke-width="2" stroke-dasharray="6 5"/><text x="${x}" y="${y-14}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="10.5" fill="#2a2350">${esc(d.room.nm.split(" ")[0])}</text></g>`;
+  });
+  s += `<image href="${palImg()}" x="${cx+62}" y="${cy-66}" width="44" height="76" preserveAspectRatio="xMidYMax meet"/>`;
+  const people = Math.min(9, nRooms());
+  for (let i=0;i<people;i++){ const px = 400 + ((i*83)%170), py = 352 + (i%3)*18; s += `<g><circle cx="${px}" cy="${py-14}" r="4.5" fill="#f0c8a0"/><rect x="${px-4.5}" y="${py-9}" width="9" height="12" rx="3" fill="${["#232327","#7d5838","#6b4630"][i%3]}"/></g>`; }
+  s += `</svg>`;
+  $("town").innerHTML = s;
+}
+
+/* ---------- Guia, HUD e ciclo ---------- */
+function guide(){
+  const st = tierIdx(), t = tripState();
+  const canRoom = D.find(d=>S.gifts[d.id] && !S.rooms[d.id]);
+  const nextDest = D.find(d=>!S.gifts[d.id] && d.tier<=st);
+  let text;
+  if (t && !t.arrived) text = `Estamos a caminho de ${t.d.place}. ${t.left===1?"Falta":"Faltam"} ${pl(t.left,"segundo","segundos")}. Enquanto isso, que tal responder à Hora do sino?`;
+  else if (t) text = `Chegamos a ${t.d.place}! ${t.d.nm} tem uma história para contar.`;
+  else if (canRoom && S.stars >= ROOM_STARS[canRoom.tier]) text = `Você já tem estrelas para abrir: ${canRoom.room.nm}. Veja em Lugares do mosteiro.`;
+  else if (canRoom) text = `${ROOM_STARS[canRoom.tier]-S.stars===1?"Falta":"Faltam"} ${pl(ROOM_STARS[canRoom.tier]-S.stars,"estrela","estrelas")} para abrir ${canRoom.room.nm}. Responda à Hora do sino ou visite um amigo de novo.`;
+  else if (nextDest && S.bread >= TRIP_BREAD[nextDest.tier]) text = `Que tal uma viagem? Abra a aba Viagens e toque em ${nextDest.place.split(",")[0]}.`;
+  else if (nextDest) text = `A despensa está enchendo: ${TRIP_BREAD[nextDest.tier]-S.bread===1?"falta":"faltam"} ${pl(TRIP_BREAD[nextDest.tier]-S.bread,"pão","pães")} para a viagem até ${nextDest.place.split(",")[0]}.`;
+  else if (nRooms() < D.length) text = `Todas as lembranças de agora já chegaram. Abra os lugares que faltam para o mosteiro crescer.`;
+  else text = `O mosteiro está completo! Dá para visitar os amigos de novo quando quiser.`;
+  $("guideImg").src = palImg(); $("guideImg").alt = palName(); $("guideWho").textContent = palName(); $("guideText").textContent = text;
+}
+function hud(){
+  $("stars").textContent = S.stars; $("bread").textContent = S.bread; $("breadCap").textContent = "/" + breadCap();
+  $("meImg").src = palImg(); $("meName").textContent = palName();
+  const st = tierIdx(), nx = TIERS[st+1], n = nRooms();
+  $("lvlName").textContent = TIERS[st].nm;
+  $("lvlNext").textContent = nx ? `${n}/${nx.rooms} lugares para ${nx.nm}` : `${n}/${D.length} lugares`;
+  $("lvlBar").style.width = (nx ? Math.min(100,(n-TIERS[st].rooms)/(nx.rooms-TIERS[st].rooms)*100) : n/D.length*100) + "%";
+  $("townName").textContent = TIERS[st].nm;
+  $("townInfo").textContent = `${n} de ${D.length} lugares abertos · ${pl(Object.keys(S.visited).length,"história","histórias")} no livro`;
+  $("mapInfo").textContent = S.trip ? `Viajando: faltam ${tripState().left}s` : `${Object.keys(S.gifts).length} de ${D.length} lembranças`;
+}
+let sig = "";
+function refresh(forceMap, newId){
+  const st = tierIdx();
+  if (st > S.lvlSeen) { S.lvlSeen = st; queue.push(()=>levelModal(st)); if ($("modal").hidden) afterModal(); }
+  hud(); renderRooms(); renderDests(); renderAlbum(); guide(); renderBell(); renderDots();
+  const tsig = st + "|" + Object.keys(S.rooms).join(",") + "|" + Object.keys(S.gifts).join(",") + "|" + S.pal;
+  if (tsig !== sig || newId || forceMap) { sig = tsig; renderTown(newId); renderMap(); }
+  save();
+}
+function tick(){
+  const now = Date.now(); let changed = false;
+  const ms = breadMs();
+  if (S.bread >= breadCap()) S.lastBread = now;
+  else if (now - S.lastBread >= ms) { const k = Math.floor((now - S.lastBread)/ms); S.bread = Math.min(breadCap(), S.bread + k); S.lastBread += k*ms; changed = true; }
+  const t = tripState();
+  if (t && t.arrived && $("modal").hidden) { arrive(); changed = true; }
+  if (changed) refresh(); else { hud(); guide(); renderBell(); renderDots(); if (t) moveTraveler(); }
+  if (!S.trip) moveTraveler();
+}
+
+/* ---------- Abas ---------- */
+let TAB = "mosteiro";
+function showTab(t){
+  TAB = t;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab===t)));
+  document.querySelectorAll("[data-panel]").forEach(p=>{ if (p.dataset.panel===t) p.removeAttribute("data-off"); else p.setAttribute("data-off",""); });
+}
+document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest(".tab"); if (b) showTab(b.dataset.tab); });
+function renderDots(){
+  const st = tierIdx();
+  const nr = D.filter(d=>S.gifts[d.id] && !S.rooms[d.id] && S.stars>=ROOM_STARS[d.tier]).length;
+  const nv = S.trip ? 0 : D.filter(d=>!S.gifts[d.id] && d.tier<=st && S.bread>=TRIP_BREAD[d.tier]).length;
+  const set = (id,n)=>{ const d=$(id); d.hidden = !n; d.textContent = n; };
+  set("dot-mosteiro", nr); set("dot-viagens", TAB==="viagens"?0:nv);
+}
+showTab("mosteiro");
+
+/* ---------- Início ---------- */
+function choosePal(){
+  openModal(`<h2>Quem viaja com você?</h2>
+    <p>O nosso mosteiro ainda é pequenino: só tem a capela. Vamos viajar pelo mundo, ouvir as histórias dos santos e trazer lembranças para ele crescer.</p>
+    <div class="pick"><button data-pal="carlo"><img src="${IMG("carlo")}" alt="">Carlo<small>São Carlo Acutis</small></button><button data-pal="teresinha"><img src="${IMG("teresinha")}" alt="">Teresinha<small>Santa Teresinha</small></button></div>`, "choose");
+}
+$("mbox").addEventListener("click", e=>{
+  const k = e.target.closest("[data-pal]"); if (!k) return;
+  S.pal = k.dataset.pal; save(); $("modal").hidden = true; beep([523,659,784]);
+  refresh(true);
+  openModal(`<img class="big" src="${palImg()}" alt="${palName()}"><div class="mt"><span class="kick">Boas-vindas</span><h2>Vamos juntos!</h2>
+    <p>Eu sou ${palName()}. No mosteiro, a gente reza, trabalha e aprende. A despensa já tem pães para a primeira viagem.</p>
+    <p class="fx">Primeiro passo: abra a aba Viagens e escolha um santo para visitar. Quando o sino tocar, responda às perguntas para ganhar estrelas!</p></div>
+    <div class="acts"><button class="btn" data-close>Vamos viajar!</button></div>`);
+});
+let resetArm = false;
+$("reset").addEventListener("click", e=>{
+  if (!resetArm) { resetArm = true; e.target.textContent = "Tem certeza? Toque de novo"; setTimeout(()=>{ resetArm=false; e.target.textContent="Recomeçar do zero"; }, 3000); return; }
+  try { localStorage.removeItem(KEY); } catch(err){}
+  S = fresh(); sig = ""; resetArm = false; e.target.textContent = "Recomeçar do zero"; refresh(true); choosePal();
+});
+refresh(true);
+if (!S.pal) choosePal();
+setInterval(tick, 500);
+})();
+</script>
+</body>
+</html>
