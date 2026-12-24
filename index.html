@@ -155,7 +155,8 @@ main{padding-top:28px}
 .card .amo{margin-top:12px;font-size:11.5px}
 .card .amo+b{margin-top:3px}
 /* miniaturas do YouTube (4:3 com tarja preta em cima e embaixo): em 16:9 a tarja some pelo proprio recorte */
-#s-parabolas .card .im,#s-videos .card .im{aspect-ratio:16/9}
+#s-parabolas .card .im,#s-videos .card .im,#s-estreias .card .im{aspect-ratio:16/9}
+#s-estreias .fila{grid-auto-columns:minmax(240px,280px)}
 /* selo e cadeado com fundo proprio e fio dourado: leem sobre qualquer imagem */
 .card .selo{background:rgba(9,15,22,.92);border:1px solid var(--hair2);font-weight:600;letter-spacing:.08em;line-height:1;padding:6px 10px 5px}
 .card .cad{background:rgba(9,15,22,.92);border:1px solid var(--hair2)}
@@ -461,7 +462,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 </head>
-<body data-build="FAMILIA-VITRINE-2026-12-24-TAPETE-JOGOS" data-app="APP-95b8007801">
+<body data-build="FAMILIA-VITRINE-2026-12-24-ESTREIAS" data-app="APP-b5738f891b">
 <div class="app">
   <aside class="side">
     <div class="marca"><span class="mk" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 34C16 26 24 16 33 6"/><path d="M14 27c-4-1-7 0-9 3 4 1 7 0 9-3zM19 21c-1-4-4-6-8-6 0 4 3 6 8 6zM21 20c4 0 7-2 8-6-4 0-7 2-8 6zM25 15c-1-4-3-6-7-7 0 4 3 6 7 7zM27 13c4 0 6-2 7-5-4 0-6 2-7 5zM16 25c4 1 7 0 9-3-4-1-7 0-9 3z"/></g></svg></span><div><b>Espa&#231;o da Fam&#237;lia</b><small>IA do Catequista</small></div></div>
@@ -504,6 +505,11 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
           <section class="sec" id="s-jogos" aria-labelledby="hJogos">
             <div class="sec-h"><h2 id="hJogos">Jogos para aprender brincando</h2><span class="muted">2 jogos</span></div>
             <div class="fila"><a class="card" style="text-decoration:none;color:inherit" href="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/fazendinha/" target="_blank" rel="noopener" data-jogo="fazendinha"><span class="im"><img src="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/fazendinha.jpg" alt=""><span class="selo">Novo</span></span><b>Fazendinha Boa Semente</b><small>Plante, colha e responda aos desafios da f&#233; com os santos amigos.</small></a><a class="card" style="text-decoration:none;color:inherit" href="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/mosteiro/" target="_blank" rel="noopener" data-jogo="mosteiro"><span class="im"><img src="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/mosteiro.jpg" alt=""><span class="selo">Novo</span></span><b>Mosteiro das Hist&#243;rias</b><small>Viaje, ou&#231;a as hist&#243;rias dos santos e ajude o mosteiro a crescer.</small></a></div>
+          </section>
+
+          <section class="sec oculto" id="s-estreias" aria-labelledby="hEstreias">
+            <div class="sec-h"><h2 id="hEstreias">Estreias no YouTube</h2><span class="muted" id="estreiasN"></span></div>
+            <div class="fila" id="estreiasFila"></div>
           </section>
 
           <div id="secoes"></div>
@@ -1910,6 +1916,30 @@ b.addEventListener('keydown',function(e){if(e.key==='ArrowRight')ir(at+1);if(e.k
 var oculto=function(){var v=document.getElementById('v-inicio');return document.hidden||(v&&v.classList.contains('oculto'))};
 (function tick(now){if(S.length>1){if(pausa||sobre||oculto()){t0=now-(parseFloat(bar.style.width)||0)/100*T}else{var f=(now-t0)/T;if(f>=1){ir(at+1);f=0}bar.style.width=Math.min(f,1)*100+'%'}}requestAnimationFrame(tick)})(performance.now());
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-rolar]');if(!r)return;var el=document.getElementById(r.getAttribute('data-rolar'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+})();
+</script>
+<script>
+/* Estreias no YouTube (24/12/2026). Lista fixa: [inicio em segundos, id do video, titulo]. Para atualizar, trocar a lista e montar de novo. */
+(function(){
+  var E=[[1798124400, "EcalwbtLaoQ", "O salmo da Noite de Natal: \"Hoje nasceu para n\xf3s o Salvador\""], [1798552800, "SXK8LOee-Oo", "Biscoitos de canela inspirados no livro de uma santa do s\xe9culo XII"], [1798624800, "M25AnvpbH9U", "Creme de castanhas do Natal para fazer com as crian\xe7as"], [1799157600, "RTWanHfLEIA", "Ma\xe7\xe3s assadas com mel para fazer com as crian\xe7as"], [1799834400, "iMVsV4Us6oo", "P\xe3ezinhos para fazer em fam\xedlia e repartir"], [1799848800, "TZEt253W_Fw", "Por que o Evangelho diz que eram quatro da tarde? Jo 1,39 na aula de Hist\xf3ria"], [1800021600, "iskJ1sow23A", "Catequese do 2\xba Domingo do Tempo Comum: e se a crian\xe7a n\xe3o sabe convidar?"]];
+  var sec=document.getElementById('s-estreias'), fila=document.getElementById('estreiasFila'), n=document.getElementById('estreiasN');
+  if(!sec||!fila) return;
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function parte(d,o){o.timeZone='America/Sao_Paulo'; try{return new Intl.DateTimeFormat('pt-BR',o).format(d)}catch(e){return ''}}
+  function hora(d){var h=parte(d,{hour:'2-digit',minute:'2-digit',hour12:false}).split(':'); var hh=String(parseInt(h[0],10)); return hh+'h'+(h[1]&&h[1]!=='00'?h[1]:'')}
+  function as(d){return /^[01]h/.test(hora(d))?'\xe0':'\xe0s'}
+  var agora=Date.now(), DIA=864e5, hoje=parte(new Date(agora),{day:'2-digit',month:'2-digit',year:'numeric'});
+  var L=E.filter(function(x){return agora-x[0]*1000<30*DIA}).sort(function(a,b){var fa=a[0]*1000>agora, fb=b[0]*1000>agora; if(fa!==fb) return fa?-1:1; return fa?a[0]-b[0]:b[0]-a[0]});
+  if(!L.length) return;
+  fila.innerHTML=L.map(function(x){
+    var d=new Date(x[0]*1000), fut=x[0]*1000>agora, eHoje=parte(d,{day:'2-digit',month:'2-digit',year:'numeric'})===hoje, selo, apoio;
+    if(!fut){selo='J\xe1 no ar'; apoio='J\xe1 estreou. Assista quando quiser.'}
+    else if(eHoje){selo='Hoje \xb7 '+hora(d); apoio='Estreia hoje, '+as(d)+' '+hora(d)+'. Ative o lembrete.'}
+    else{selo=parte(d,{day:'2-digit',month:'2-digit'})+' \xb7 '+hora(d); var sem=parte(d,{weekday:'long'}); apoio='Estreia '+(/^s[\xe1a]bado|^domingo/.test(sem)?'no ':'na ')+sem+', '+parte(d,{day:'numeric',month:'long'}).replace(/^1 de/,'1\xba de')+', '+as(d)+' '+hora(d)+'. Ative o lembrete.'}
+    return '<a class="card" style="text-decoration:none;color:inherit" href="https://www.youtube.com/watch?v='+x[1]+'" target="_blank" rel="noopener" data-estreia="'+x[1]+'"><span class="im"><img loading="lazy" src="https://i.ytimg.com/vi/'+x[1]+'/maxresdefault.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/'+x[1]+'/hqdefault.jpg\'" alt=""><span class="selo">'+esc(selo)+'</span></span><b>'+esc(x[2])+'</b><small>'+esc(apoio)+'</small></a>';
+  }).join('');
+  if(n) n.textContent=L.length+(L.length===1?' v\xeddeo':' v\xeddeos');
+  sec.classList.remove('oculto');
 })();
 </script>
 <!-- APP-INSTALAR: barra de instala&#231;&#227;o + passo a passo do iPhone. Entra antes de </body> pelo build_app.py. -->
