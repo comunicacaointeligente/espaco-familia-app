@@ -557,7 +557,7 @@ function renderSeeds(){
   const st = stageIdx();
   $("seeds").innerHTML = Object.entries(CROPS).filter(([k])=>k!=="ovos").map(([k,c])=>{
     const lock = c.stage > st;
-    return `<button class="seed ${S.sel===k?"on":""} ${lock?"lock":""}" data-k="${k}" ${lock?"disabled":""} aria-pressed="${S.sel===k}">${ICON[k]}<span>${c.nm}<small>${lock?`Libera no ${STAGES[c.stage].nm}`:`${c.seed} moedas · ${Math.round(c.time*growMult())}s`}</small></span></button>`;
+    return `<button class="seed ${S.sel===k?"on":""} ${lock?"lock":""}" data-k="${k}" ${lock?"disabled":""} aria-pressed="${S.sel===k}">${ICON[k]}<span>${c.nm}<small>${lock?`Libera ${c.stage===1?"no":"na"} ${STAGES[c.stage].nm}`:`${c.seed} moedas · ${Math.round(c.time*growMult())}s`}</small></span></button>`;
   }).join("");
 }
 $("seeds").addEventListener("click", e=>{ const b=e.target.closest(".seed"); if (!b||b.disabled) return; S.sel=b.dataset.k; renderSeeds(); save(); });
@@ -903,7 +903,7 @@ function hud(){
   $("stageBar").style.width = nx ? Math.min(100,(S.joy-STAGES[st].joy)/(nx.joy-STAGES[st].joy)*100)+"%" : "100%";
   $("townName").textContent = `Vila Boa Semente · ${STAGES[st].nm}`;
   const nb = Object.keys(S.built).length;
-  $("townInfo").textContent = `${nb} de ${BUILDS.length} obras · ${S.met.length} santos amigos na vila`;
+  $("townInfo").textContent = `${nb} de ${BUILDS.length} obras · ${S.met.length} ${S.met.length===1?"santo amigo":"santos amigos"} na vila`;
 }
 let sig = "";
 function refresh(newId){
