@@ -462,7 +462,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 </head>
-<body data-build="FAMILIA-VITRINE-2026-12-24-ESTREIAS" data-app="APP-b5738f891b">
+<body data-build="FAMILIA-VITRINE-2026-12-24-JOGOS-SO-ASSINANTE" data-app="APP-3af8a7446a">
 <div class="app">
   <aside class="side">
     <div class="marca"><span class="mk" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 34C16 26 24 16 33 6"/><path d="M14 27c-4-1-7 0-9 3 4 1 7 0 9-3zM19 21c-1-4-4-6-8-6 0 4 3 6 8 6zM21 20c4 0 7-2 8-6-4 0-7 2-8 6zM25 15c-1-4-3-6-7-7 0 4 3 6 7 7zM27 13c4 0 6-2 7-5-4 0-6 2-7 5zM16 25c4 1 7 0 9-3-4-1-7 0-9 3z"/></g></svg></span><div><b>Espa&#231;o da Fam&#237;lia</b><small>IA do Catequista</small></div></div>
@@ -470,7 +470,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
       <button data-ir="inicio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>In&#237;cio</button>
       <button data-ir="livros"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5zM19 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Livros</button>
       <button data-ir="oracoes"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 9h12"/></svg>Ora&#231;&#245;es</button>
-      <button data-ir="videos"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="m10 9 5 3-5 3z"/></svg>V&#237;deos</button>
+      <button data-ir="videos"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="m10 9 5 3-5 3z"/></svg>V&#237;deos</button><button data-ir="jogos"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><circle cx="9" cy="9" r=".7"/><circle cx="15" cy="9" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="9" cy="15" r=".7"/><circle cx="15" cy="15" r=".7"/></svg>Jogos</button>
     </nav>
     <div class="plano" id="ladoPlano"><b>Plano da Fam&#237;lia</b><span class="muted">Tudo liberado, sem an&#250;ncios.</span><button class="pill gold" data-abrir="plano">Assinar</button><button class="pill" data-abrir="codigo">Tenho o c&#243;digo da par&#243;quia</button></div>
   </aside>
@@ -616,7 +616,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
   <button data-ir="inicio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>In&#237;cio</button>
   <button data-ir="livros"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5zM19 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Livros</button>
   <button data-ir="oracoes"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 9h12"/></svg>Ora&#231;&#245;es</button>
-  <button data-ir="videos"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="m10 9 5 3-5 3z"/></svg>V&#237;deos</button>
+  <button data-ir="videos"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="m10 9 5 3-5 3z"/></svg>V&#237;deos</button><button data-ir="jogos"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><circle cx="9" cy="9" r=".7"/><circle cx="15" cy="9" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="9" cy="15" r=".7"/><circle cx="15" cy="15" r=".7"/></svg>Jogos</button>
 </nav>
 
 <div class="modal oculto" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTit"><div class="caixa" id="mCaixa"></div></div>
@@ -1728,7 +1728,7 @@ function ir(k){
   ATUAL=null;
   [].forEach.call(document.querySelectorAll('[data-ir]'),function(b){b.setAttribute('aria-current',String(b.getAttribute('data-ir')===k))});
   $('v-item').classList.add('oculto'); $('v-inicio').classList.remove('oculto');
-  var alvo={livros:'s-santos',oracoes:'s-oracoes',videos:'s-parabolas'}[k];
+  var alvo={livros:'s-santos',oracoes:'s-oracoes',videos:'s-parabolas',jogos:'s-jogos'}[k];
   if(alvo){ var el=$(alvo); if(el) el.scrollIntoView({behavior:'smooth'}); } else window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
@@ -1826,6 +1826,18 @@ document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?
 });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecharLeitor(); });
 render(); renderIgreja(); carregarLiturgia(); visita();
+/* JOGOS-ASSINANTES 24/12/2026: os jogos abrem so para quem entrou. O cartao ganha o cadeado; o codigo vai ao jogo por mensagem entre janelas (nunca no endereco) e o jogo confere na ponte. */
+var OJ='https://comunicacaointeligente.github.io';
+function jogosCad(){ var lib=ehAssinante(); [].forEach.call(document.querySelectorAll('a[data-jogo]'),function(a){ var im=a.querySelector('.im'), c=a.querySelector('.cad'), se=a.querySelector('.selo'); if(lib){ if(c) c.parentNode.removeChild(c); if(se) se.textContent='Novo'; } else { if(!c&&im) im.insertAdjacentHTML('beforeend',cad); if(se) se.textContent='Plano da Fam\xedlia'; } }); }
+var renderBaseJogos=render; render=function(){ renderBaseJogos.apply(this,arguments); jogosCad(); };
+document.addEventListener('click',function(e){ var a=e.target&&e.target.closest?e.target.closest('a[data-jogo]'):null; if(!a) return; e.preventDefault(); e.stopPropagation();
+  if(!ehAssinante()){ abrirModal('plano'); return; }
+  var u=a.getAttribute('href'), cod=st.codigo, w=null; ev('FamiliaAbriuJogo',{jogo:a.getAttribute('data-jogo')});
+  try{ w=window.open(u,'_blank'); }catch(x){ w=null; } if(!w){ window.location.href=u; return; }
+  var ouvir=function(m){ if(m.source===w&&m.origin===OJ&&m.data==='familia-jogo-pronto'){ try{ w.postMessage({familiaJogo:cod},OJ); }catch(x){} } };
+  window.addEventListener('message',ouvir); setTimeout(function(){ window.removeEventListener('message',ouvir); },120000);
+},true);
+jogosCad();
 if(st.codigo) entrarCodigo(st.codigo,true);
 })();
 </script>
