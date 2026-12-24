@@ -53,6 +53,7 @@ p{margin:0}
 .card{all:unset;cursor:pointer;box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card .im{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1;background:var(--panel2);border:1px solid var(--line)}
 .card .im img{width:100%;height:100%;object-fit:cover;display:block}
+.card .im video.jv{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .card .selo{position:absolute;left:10px;top:10px;background:rgba(9,15,22,.8);color:var(--gold);font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
 .card .cad{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(9,15,22,.85);display:grid;place-items:center}
 .card .cad svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:2}
@@ -462,7 +463,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 </head>
-<body data-build="FAMILIA-VITRINE-2026-12-24-GUADALUPE-ADULTO" data-app="APP-601175e021">
+<body data-build="FAMILIA-VITRINE-2026-12-24-JOGOS-CAPAS" data-app="APP-0b7c914c0f">
 <div class="app">
   <aside class="side">
     <div class="marca"><span class="mk" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 34C16 26 24 16 33 6"/><path d="M14 27c-4-1-7 0-9 3 4 1 7 0 9-3zM19 21c-1-4-4-6-8-6 0 4 3 6 8 6zM21 20c4 0 7-2 8-6-4 0-7 2-8 6zM25 15c-1-4-3-6-7-7 0 4 3 6 7 7zM27 13c4 0 6-2 7-5-4 0-6 2-7 5zM16 25c4 1 7 0 9-3-4-1-7 0-9 3z"/></g></svg></span><div><b>Espa&#231;o da Fam&#237;lia</b><small>IA do Catequista</small></div></div>
@@ -504,7 +505,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
 
           <section class="sec" id="s-jogos" aria-labelledby="hJogos">
             <div class="sec-h"><h2 id="hJogos">Jogos para aprender brincando</h2><span class="muted">2 jogos</span></div>
-            <div class="fila"><a class="card" style="text-decoration:none;color:inherit" href="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/fazendinha/" target="_blank" rel="noopener" data-jogo="fazendinha"><span class="im"><img src="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/fazendinha.jpg" alt=""><span class="selo">Novo</span></span><b>Fazendinha Boa Semente</b><small>Plante, colha e responda aos desafios da f&#233; com os santos amigos.</small></a><a class="card" style="text-decoration:none;color:inherit" href="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/mosteiro/" target="_blank" rel="noopener" data-jogo="mosteiro"><span class="im"><img src="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/mosteiro.jpg" alt=""><span class="selo">Novo</span></span><b>Mosteiro das Hist&#243;rias</b><small>Viaje, ou&#231;a as hist&#243;rias dos santos e ajude o mosteiro a crescer.</small></a></div>
+            <div class="fila"><a class="card" style="text-decoration:none;color:inherit" href="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/fazendinha/" target="_blank" rel="noopener" data-jogo="fazendinha"><span class="im"><video class="jv" src="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/fazendinha.mp4" poster="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/fazendinha-abertura.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video><span class="selo">Novo</span></span><b>Fazendinha Boa Semente</b><small>Plante, colha e responda aos desafios da f&#233; com os santos amigos.</small></a><a class="card" style="text-decoration:none;color:inherit" href="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/mosteiro/" target="_blank" rel="noopener" data-jogo="mosteiro"><span class="im"><video class="jv" src="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/mosteiro.mp4" poster="https://comunicacaointeligente.github.io/espaco-familia-app/jogos/capas/mosteiro-abertura.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video><span class="selo">Novo</span></span><b>Mosteiro das Hist&#243;rias</b><small>Viaje, ou&#231;a as hist&#243;rias dos santos e ajude o mosteiro a crescer.</small></a></div>
           </section>
 
           <section class="sec oculto" id="s-estreias" aria-labelledby="hEstreias">
@@ -1828,6 +1829,8 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecharLeit
 render(); renderIgreja(); carregarLiturgia(); visita();
 /* JOGOS-ASSINANTES 24/12/2026: os jogos abrem so para quem entrou. O cartao ganha o cadeado; o codigo vai ao jogo por mensagem entre janelas (nunca no endereco) e o jogo confere na ponte. */
 var OJ='https://comunicacaointeligente.github.io';
+function jogosVid(){ [].forEach.call(document.querySelectorAll('video.jv'),function(v){ try{ v.muted=true; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }); }
+['touchstart','scroll','click'].forEach(function(t){ window.addEventListener(t,jogosVid,{once:true,passive:true,capture:true}); });
 function jogosCad(){ var lib=ehAssinante(); [].forEach.call(document.querySelectorAll('a[data-jogo]'),function(a){ var im=a.querySelector('.im'), c=a.querySelector('.cad'), se=a.querySelector('.selo'); if(lib){ if(c) c.parentNode.removeChild(c); if(se) se.textContent='Novo'; } else { if(!c&&im) im.insertAdjacentHTML('beforeend',cad); if(se) se.textContent='Plano da Fam\xedlia'; } }); }
 var renderBaseJogos=render; render=function(){ renderBaseJogos.apply(this,arguments); jogosCad(); };
 document.addEventListener('click',function(e){ var a=e.target&&e.target.closest?e.target.closest('a[data-jogo]'):null; if(!a) return; e.preventDefault(); e.stopPropagation();
