@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Jogos · Espaço da Família</title>
+  <meta name="description" content="Jogos para aprender brincando: Fazendinha Boa Semente e Mosteiro das Histórias. Role a página e conheça dois mundos cheios de histórias de fé." />
+  <style>
+    /* Tema da abertura: creme e marrom das cenas de massinha, um só destaque (terracota). */
+    :root, .sw-root {
+      --sw-bg: #F7F1E3;
+      --sw-ink: #3B2A1D;
+      --sw-ink-soft: #7A6654;
+      --sw-accent: #B4632A;
+    }
+    /* O motor deixa o botão sempre clicável; aqui ele segue o texto da cena
+       (assim o botão de uma cena escondida nunca cobre o da cena visível). */
+    .sw-copy__cta { pointer-events: inherit; }
+    .sw-btn { font-size: 1.05rem; }
+    /* Aviso de rolagem legível por cima da cena. */
+    .sw-hint span { background: color-mix(in srgb, var(--sw-bg) 88%, transparent); color: var(--sw-ink); padding: 6px 14px; border-radius: 999px; font-weight: 600; }
+    [data-sw-seo] { max-width: 640px; margin: 0 auto; padding: 32px 20px; font-family: system-ui, sans-serif; color: #3B2A1D; }
+  </style>
+</head>
+<body>
+  <div id="top"></div>
+  <div id="world">
+    <!-- Texto fixo para buscadores, prévia de link e navegador sem JavaScript.
+         O motor esconde este bloco ao montar a abertura. -->
+    <section data-sw-seo>
+      <h1>Jogos para aprender brincando</h1>
+      <p>Espaço da Família. Role a página e venha conhecer dois mundos cheios de histórias de fé.</p>
+      <h2>Jogo 1: Fazendinha Boa Semente</h2>
+      <p>Plante, colha, responda aos desafios da fé e ajude a vila a crescer com os santos amigos.</p>
+      <p><a href="../fazendinha/">Jogar a Fazendinha</a></p>
+      <h2>No caminho: cada viagem traz uma história</h2>
+      <p>São Bento, São Francisco, Santa Teresinha, São Carlo Acutis e muitos outros esperam por você.</p>
+      <h2>Jogo 2: Mosteiro das Histórias</h2>
+      <p>Viaje, ouça as histórias dos santos e traga lembranças para o mosteiro crescer.</p>
+      <p><a href="../mosteiro/">Jogar o Mosteiro</a></p>
+    </section>
+  </div>
+
+  <script src="scrub-engine.js"></script>
+  <script>
+    mountScrollWorld(document.getElementById('world'), {
+      brand: { name: 'Espaço da Família · Jogos', href: '#top' },
+      hint: 'role para entrar',
+      diveScroll: 1.3,
+      crossfade: 0.08,
+      sections: [
+        {
+          id: 'portao', label: 'Entrada',
+          still: 'assets/portao.webp',
+          poster: 'assets/portao-poster.webp',
+          clip: 'assets/vid/portao.mp4',
+          clipMobile: 'assets/vid/portao-m.mp4',
+          posterMobile: 'assets/portao-poster-m.webp',
+          accent: '#B4632A',
+          eyebrow: 'Espaço da Família',
+          title: 'Jogos para aprender brincando',
+          body: 'Role a página e venha conhecer dois mundos cheios de histórias de fé.',
+          tags: [],
+        },
+        {
+          id: 'vila', label: 'Fazendinha',
+          still: 'assets/vila.webp',
+          poster: 'assets/vila-poster.webp',
+          clip: 'assets/vid/vila.mp4',
+          clipMobile: 'assets/vid/vila-m.mp4',
+          posterMobile: 'assets/vila-poster-m.webp',
+          accent: '#B4632A',
+          scroll: 1.9, linger: 0.4,
+          eyebrow: 'Jogo 1',
+          title: 'Fazendinha Boa Semente',
+          body: 'Plante, colha, responda aos desafios da fé e ajude a vila a crescer com os santos amigos.',
+          tags: [],
+          cta: { primary: { label: 'Jogar a Fazendinha', href: '../fazendinha/' } },
+        },
+        {
+          id: 'estrada', label: 'No caminho',
+          still: 'assets/estrada.webp',
+          poster: 'assets/estrada-poster.webp',
+          clip: 'assets/vid/estrada.mp4',
+          clipMobile: 'assets/vid/estrada-m.mp4',
+          posterMobile: 'assets/estrada-poster-m.webp',
+          accent: '#B4632A',
+          scroll: 2.1, linger: 0.3,
+          eyebrow: 'No caminho',
+          title: 'Cada viagem traz uma história',
+          body: 'São Bento, São Francisco, Santa Teresinha, São Carlo Acutis e muitos outros esperam por você.',
+          tags: [],
+        },
+        {
+          id: 'mosteiro', label: 'Mosteiro',
+          still: 'assets/mosteiro.webp',
+          poster: 'assets/mosteiro-poster.webp',
+          clip: 'assets/vid/mosteiro.mp4',
+          clipMobile: 'assets/vid/mosteiro-m.mp4',
+          posterMobile: 'assets/mosteiro-poster-m.webp',
+          accent: '#B4632A',
+          scroll: 2.6,
+          eyebrow: 'Jogo 2',
+          title: 'Mosteiro das Histórias',
+          body: 'Viaje, ouça as histórias dos santos e traga lembranças para o mosteiro crescer.',
+          tags: [],
+          cta: { primary: { label: 'Jogar o Mosteiro', href: '../mosteiro/' } },
+        },
+      ],
+      connectors: [],
+    });
+  </script>
+</body>
+</html>
