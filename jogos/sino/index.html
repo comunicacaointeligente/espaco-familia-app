@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toca o Sino</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6efe0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600,100&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--creme:#f6efe0;--cafe:#2b2118;--laranja:#d97736;--azul:#2f5d9e;--mostarda:#d9a441;--habito:#6b4a36;--folha:#4f6b3e;--papel:#fffaf0;--sombra:#e9dbbd;--titulo:"Fraunces",Georgia,serif;--texto:"Source Sans 3","Helvetica Neue",Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--creme);color:var(--cafe);font:400 clamp(1rem,.5vw + .85rem,1.5rem)/1.45 var(--texto);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.t{font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;line-height:1.06;letter-spacing:-.015em;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--cafe);outline-offset:3px}
+svg,img{display:block}
+.tela{min-height:100dvh;display:flex;flex-direction:column;padding:clamp(12px,1.6vw,28px) clamp(16px,3vw,56px) clamp(16px,2vw,32px)}
+
+/* barra de cima */
+.barra{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;font-size:1.45em;margin-right:auto}
+.marca svg{width:1.3em;height:1.3em}
+.leve{background:transparent;border:2px solid rgba(43,33,24,.35);border-radius:12px;min-height:44px;padding:6px 14px;font-size:.92rem;cursor:pointer}
+.leve:hover{border-color:var(--cafe)}
+
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:.7em 1.5em;font-weight:600;font-size:1.12em;line-height:1.2;background:var(--laranja);border:2px dashed rgba(43,33,24,.5);border-radius:16px;cursor:pointer;transition:transform .16s ease-out}
+.botao:hover{transform:translateY(-2px)}.botao:active{transform:translateY(1px)}
+.linha{background:transparent;border:2px solid var(--cafe)}
+
+/* abertura */
+.monta{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,90px);align-items:center;padding-block:clamp(16px,2.5vw,40px)}
+.monta h1{font-size:clamp(2.2rem,4.6vw,5rem)}
+.regras{margin-top:1.1em;max-width:34em}
+.elenco{display:flex;align-items:flex-end;margin-top:clamp(18px,2.6vw,44px);gap:clamp(4px,1vw,18px)}
+.elenco img{height:clamp(110px,24vh,300px);width:auto}
+.form{background:var(--papel);border-radius:18px;padding:clamp(20px,2.4vw,40px);display:grid;gap:clamp(18px,2vw,30px)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;margin-bottom:.5em;font-size:1.25em}
+.escolha{display:flex;flex-wrap:wrap;gap:10px}
+.escolha label{position:relative;cursor:pointer}
+.escolha input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.escolha span{display:block;border:2px solid rgba(43,33,24,.35);border-radius:12px;padding:.55em .9em}
+.escolha input:checked+span{background:var(--cafe);color:var(--creme);border-color:var(--cafe)}
+.escolha input:focus-visible+span{outline:4px solid var(--laranja);outline-offset:3px}
+.nomes{display:grid;gap:10px}
+.nome{display:flex;align-items:center;gap:12px}
+.nome i{flex:none;width:44px;height:44px;border-radius:10px;background:var(--c)}
+.nome input{flex:1;min-width:0;min-height:48px;border:2px solid rgba(43,33,24,.35);border-radius:12px;background:#fff;padding:4px 14px}
+.dica{font-size:.92em}
+
+/* partida */
+.partida{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:clamp(12px,1.6vw,28px) clamp(24px,4vw,80px);padding-top:clamp(8px,1vw,18px);min-height:0}
+.mesa{display:flex;flex-direction:column;min-width:0}
+.andamento{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center}
+.dobro{background:var(--cafe);color:var(--creme);border-radius:8px;padding:.15em .7em}
+.mesa h2{font-size:clamp(1.9rem,3.6vw,4rem);margin:.15em 0 .5em}
+.fichas{display:grid;gap:12px;max-width:44em}
+.ficha{background:var(--papel);border-left:10px solid var(--mostarda);border-radius:6px;padding:.75em 1.1em .85em;animation:entra .45s cubic-bezier(.2,.8,.3,1) both}
+.ficha small{display:flex;gap:1.4em;font-size:.85em}
+.ficha p{font-size:clamp(1.2rem,1.9vw,2.1rem);line-height:1.25}
+.ficha.velha p{font-size:clamp(1.02rem,1.3vw,1.45rem)}
+@keyframes entra{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.recado{margin-top:.8em;font-size:clamp(1.25rem,2vw,2.1rem);min-height:1.2em}
+.historia{margin-top:.5em;max-width:36em;font-size:clamp(1.1rem,1.55vw,1.7rem)}
+.opcoes{margin-top:.8em;display:grid;gap:10px;max-width:36em}
+.opcao{font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:clamp(1.15rem,1.7vw,1.9rem);line-height:1.15;text-align:left;background:var(--papel);border:3px solid var(--c,var(--cafe));border-radius:14px;padding:.6em 1em;cursor:pointer;transition:transform .16s ease-out}
+.opcao:hover{transform:translateX(6px)}
+.opcao[disabled]{opacity:.5;text-decoration:line-through;cursor:default;transform:none}
+.acoes{margin-top:auto;padding-top:1em;display:flex;flex-wrap:wrap;gap:12px}
+
+/* barraca */
+.barraca{--bw:min(27vw,44vh,480px);position:relative;width:var(--bw);padding-top:calc(var(--bw)*.235);margin-inline:calc(var(--bw)*.08);align-self:center}
+.toldo{position:absolute;top:0;left:-8%;width:116%;z-index:4}
+.toldo svg{width:100%;height:auto}
+.vao{position:relative;margin:0 4%;height:calc(var(--bw)*1.16);background:var(--sombra);border-inline:calc(var(--bw)*.034) solid var(--habito);overflow:hidden}
+.santo{position:absolute;left:50%;bottom:0;height:88%;max-width:none;transform:translateX(-50%)}
+.santo.largo{height:auto;width:96%}
+.pano{position:absolute;inset:0;z-index:2;background:#5d7a4a;display:grid;place-items:center;padding-top:16%;transition:transform .95s cubic-bezier(.65,0,.2,1)}
+.pano::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(255,250,240,.8);border-radius:4px}
+.pano svg{width:46%;height:auto}
+.aberta .pano{transform:translateY(-104%)}
+.balcao{position:relative;z-index:3;margin:0 -2.5%;background:var(--habito);border-top:calc(var(--bw)*.03) solid #7c5943;padding:4% 7% 5%;border-radius:0 0 6px 6px}
+.placa{background:var(--papel);border-radius:4px;min-height:2.9em;display:grid;place-content:center;text-align:center;padding:.4em .6em;font-size:clamp(1.05rem,1.5vw,1.65rem)}
+
+/* sinos das equipes */
+.sinos{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(10px,1.4vw,24px)}
+.equipe{display:flex;align-items:center;gap:clamp(8px,1vw,18px);text-align:left;background:var(--c);color:var(--ct);border:0;border-radius:16px;padding:clamp(10px,1vw,18px) clamp(12px,1.4vw,26px);cursor:pointer;min-height:84px;transition:transform .16s ease-out,opacity .2s}
+.equipe:not([disabled]):hover{transform:translateY(-3px)}
+.equipe svg{flex:none;width:clamp(38px,3.8vw,68px);height:auto;transform-origin:50% 8%}
+.equipe span{min-width:0;flex:1;overflow-wrap:anywhere;font-size:1.05em;line-height:1.15}
+.equipe b{font-family:var(--titulo);font-weight:600;font-size:clamp(1.8rem,3.2vw,3.6rem);line-height:1}
+.equipe[disabled]{cursor:default}
+.equipe.fora{opacity:.5}
+.equipe.vez{outline:5px solid var(--cafe);outline-offset:4px}
+.tocando svg{animation:sino .9s ease-out}
+@keyframes sino{0%{transform:rotate(0)}15%{transform:rotate(-22deg)}35%{transform:rotate(17deg)}55%{transform:rotate(-11deg)}75%{transform:rotate(6deg)}100%{transform:rotate(0)}}
+
+/* final */
+.final{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(18px,2.4vw,36px);padding-block:24px}
+.final h1{font-size:clamp(2.4rem,7vw,7.4rem)}
+.placar{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:min(100%,30em)}
+.placar li{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--c);color:var(--ct);border-radius:14px;padding:.6em 1.1em;font-size:1.25em;text-align:left}
+.placar b{font-family:var(--titulo);font-size:1.6em;line-height:1}
+.final .elenco{margin:0;justify-content:center;flex-wrap:wrap}
+.final .elenco img{height:clamp(90px,17vh,210px)}
+.final .acoes{margin:0;padding:0;justify-content:center}
+
+dialog{border:0;border-radius:18px;background:var(--papel);color:var(--cafe);padding:clamp(22px,3vw,40px);max-width:30em;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(43,33,24,.6)}
+dialog .acoes{margin-top:0}
+
+@media (max-width:860px){
+  .monta{grid-template-columns:minmax(0,1fr)}
+  .monta .elenco img:nth-child(n+5){display:none}
+  .partida{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  .barraca{--bw:min(46vw,28vh,230px);order:-1;justify-self:center}
+  .balcao{margin-inline:-14%}
+  .sinos{position:sticky;bottom:0;background:var(--creme);padding-block:10px;z-index:6;align-self:end}
+  .equipe{flex-direction:column;text-align:center;gap:4px;min-height:96px;padding:8px 6px}
+  .equipe svg{width:32px}.equipe span{font-size:.92rem;flex:none}.equipe b{font-size:1.6rem}
+  .acoes{margin-top:0}
+  .mesa h2{font-size:1.7rem;margin-bottom:.4em}
+  .acoes .botao{flex:1 1 auto}
+}
+@media (min-width:861px) and (max-height:1000px){.opcoes{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}.opcao{font-size:clamp(1.05rem,1.35vw,1.5rem);text-align:center}.fichas{gap:8px}.ficha{padding:.5em 1em .55em}.mesa h2{font-size:clamp(1.7rem,2.9vw,2.8rem);margin:.1em 0 .4em}}
+#opc:focus{outline:none}
+@media (min-width:861px) and (max-height:820px){.final{gap:14px;padding-block:4px}.final h1{font-size:3.4rem}.final .elenco img{height:12vh}.placar{gap:8px}.placar li{padding:.35em 1em;font-size:1.1em}.form{gap:14px;padding:18px 24px}.monta{padding-block:8px}}
+@media (min-width:861px) and (max-height:820px){.form{gap:10px;padding:14px 22px}.form legend{margin-bottom:.3em;font-size:1.12em}.escolha span{padding:.35em .8em}.nomes{gap:6px}.nome input{min-height:40px}.nome i{width:36px;height:36px}.form .botao{min-height:48px;padding:.5em 1.2em}.barraca{--bw:min(27vw,39vh)}.tela{padding-block:10px 14px}.equipe{min-height:68px}}
+.final h1,.recado,.placar span{overflow-wrap:anywhere}.placar span{min-width:0}.final h1{max-width:100%}
+@media (max-width:860px){.monta .elenco{gap:8px}.monta .elenco img{height:auto;width:calc((100% - 24px)/4);min-width:0}}
+@media (max-width:860px) and (max-height:700px){.barraca{--bw:min(36vw,21vh)}}
+@media (max-width:860px){.sinos.solta{position:static}}
+@media (max-width:600px){#bCheia{display:none}.marca{font-size:1.2em}.leve{padding:6px 10px;font-size:.88rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="../trava.js" charset="utf-8"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sino" viewBox="0 0 64 64"><rect x="27" y="3" width="10" height="21" rx="5" fill="#6b4a36"/><path d="M32 19c-12 0-15 12-17.500 27h35C47 31 44 19 32 19z" fill="#d9a441"/><rect x="10" y="44" width="44" height="8" rx="4" fill="#b98a2e"/><circle cx="32" cy="57" r="5" fill="#2b2118"/></symbol>
+  <symbol id="liso" viewBox="0 0 64 64"><rect x="27" y="3" width="10" height="19" rx="5" fill="currentColor"/><path d="M32 19c-12 0-15 12-17.500 26h35C47 31 44 19 32 19z" fill="currentColor"/><rect x="10" y="47" width="44" height="6" rx="3" fill="currentColor"/><circle cx="32" cy="59" r="4" fill="currentColor"/></symbol>
+  <symbol id="duvida" viewBox="0 0 120 170"><text x="60" y="140" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="170" fill="#fffaf0" stroke="#34482a" stroke-width="2.500" stroke-dasharray="7 6" paint-order="fill">?</text></symbol>
+</svg>
+<div class="tela">
+  <header class="barra">
+    <span class="marca t"><svg aria-hidden="true"><use href="#sino"/></svg>Toca o Sino</span>
+    <button class="leve" type="button" id="bSom" aria-pressed="true">Som ligado</button>
+    <button class="leve" type="button" id="bCheia">Tela cheia</button>
+    <button class="leve" type="button" id="bSair" hidden>Sair do jogo</button>
+  </header>
+  <main id="app" style="flex:1;display:flex;flex-direction:column"></main>
+</div>
+<dialog id="jSair" aria-labelledby="jt"><h2 id="jt">Quer sair do jogo?</h2><p style="margin:.6em 0 1.2em">O placar desta partida se perde.</p><div class="acoes"><button class="botao" type="button" id="jFica">Continuar jogando</button><button class="botao linha" type="button" id="jVai">Sair</button></div></dialog>
+<script>
+(function(){
+'use strict';
+var SANTOS=[{"id": "francisco", "nome": "São Francisco de Assis", "pistas": ["No Natal de 1223, em Greccio, preparou um presépio para todos verem como Jesus nasceu.", "Chamava o sol, a lua e os bichos de irmãos.", "Nasceu em Assis, na Itália."], "outros": ["Santo Antônio", "São Bento"], "historia": "Rezando diante do crucifixo de São Damião, ele ouviu Jesus pedir que reparasse a sua casa. Deixou as riquezas e passou a cuidar dos doentes. A Igreja o lembra no dia 4 de outubro."}, {"id": "dulce", "nome": "Santa Dulce dos Pobres", "pistas": ["Em 1949, sem ter onde abrigar 70 doentes, pediu para usar o galinheiro do convento.", "O povo a chamava de Anjo Bom da Bahia.", "É a primeira santa nascida no Brasil."], "outros": ["Santa Teresinha", "Santa Teresa de Calcutá"], "historia": "Aos 13 anos, já acolhia doentes na porta de casa. Daquele galinheiro nasceu um grande hospital. A Igreja a lembra no dia 13 de agosto."}, {"id": "carlo", "nome": "São Carlo Acutis", "pistas": ["Montou na internet uma exposição sobre os milagres eucarísticos pelo mundo.", "Dizia que a Eucaristia era a sua autoestrada para o céu.", "Gostava de futebol e de videogame e era craque em computador."], "outros": ["São João Bosco", "São João Paulo II"], "historia": "Desde a Primeira Comunhão, aos 7 anos, ia à Missa todos os dias. Ajudava os colegas e os pobres do bairro. Foi declarado santo em 2025."}, {"id": "bento", "nome": "São Bento", "pistas": ["Ainda jovem, foi morar numa gruta, em Subiaco, para rezar em silêncio.", "Escreveu uma Regra que ensina os monges a viver juntos.", "O lema da sua família religiosa quer dizer “reza e trabalha”."], "outros": ["São Francisco de Assis", "São Luís Maria de Montfort"], "historia": "No alto do Monte Cassino, ele fundou o seu mosteiro mais conhecido. A irmã dele, Santa Escolástica, também se consagrou a Deus. A Igreja o lembra no dia 11 de julho."}, {"id": "antonio", "nome": "Santo Antônio", "pistas": ["Seu nome de batismo era Fernando.", "Nasceu em Lisboa e viveu os últimos anos em Pádua.", "Em muitas igrejas se distribui o pão que leva o seu nome."], "outros": ["São Francisco de Assis", "São Padre Pio"], "historia": "Frade franciscano, explicava o Evangelho com palavras que todos entendiam e defendia os pobres. A Igreja o lembra no dia 13 de junho."}, {"id": "teresinha", "nome": "Santa Teresinha", "pistas": ["Os pais dela, Luís e Zélia, também são santos.", "Entrou no Carmelo de Lisieux aos 15 anos.", "Prometeu passar o céu fazendo o bem na terra, como uma chuva de rosas."], "outros": ["Santa Teresa d’Ávila", "Santa Bernadette"], "historia": "Ela ensinou o pequeno caminho: fazer as coisas de cada dia com muito amor e confiança em Deus. É padroeira das missões. A Igreja a lembra no dia 1º de outubro."}, {"id": "dombosco", "nome": "São João Bosco", "pistas": ["Aos 9 anos, teve um sonho que marcou a sua vida.", "Aprendeu malabarismo e mágicas para reunir a meninada.", "Abriu um oratório em Turim e fundou os Salesianos."], "outros": ["São Carlo Acutis", "São Luís Maria de Montfort"], "historia": "No sonho, entendeu que devia ganhar os amigos com bondade, e não com brigas. Queria que cada jovem se sentisse amado. A Igreja o lembra no dia 31 de janeiro."}, {"id": "bernadette", "nome": "Santa Bernadette", "pistas": ["Em 11 de fevereiro de 1858, foi buscar lenha perto de uma gruta.", "Cavou o chão com as mãos, e dali brotou uma fonte.", "Viu Nossa Senhora 18 vezes, em Lourdes, na França."], "outros": ["Santa Teresinha", "Santa Dulce dos Pobres"], "historia": "Quando ela perguntou o nome da Senhora, ouviu a resposta: “Eu sou a Imaculada Conceição.” Hoje Lourdes recebe doentes e peregrinos do mundo todo."}, {"id": "fatima", "nome": "Os pastorinhos de Fátima", "pistas": ["Viram sobre uma azinheira uma Senhora mais brilhante que o sol.", "Eram três crianças que cuidavam das ovelhas, em Portugal.", "Seus nomes eram Lúcia, Francisco e Jacinta."], "outros": ["Santa Bernadette", "São Juan Diego"], "historia": "Em 1917, Nossa Senhora pediu que rezassem o terço todos os dias pela paz. Francisco e Jacinta foram declarados santos em 2017. Lúcia, que se tornou carmelita, ainda não foi declarada santa: a Igreja a chama de Venerável."}, {"id": "juandiego", "nome": "São Juan Diego", "pistas": ["Em dezembro de 1531, caminhava pela colina do Tepeyac.", "Colheu rosas em pleno inverno e as levou no manto.", "No manto dele apareceu a imagem de Nossa Senhora de Guadalupe."], "outros": ["São João Bosco", "Santo Antônio"], "historia": "Indígena do México, ele ouviu Nossa Senhora falar com ternura, na sua língua. O manto está até hoje na Basílica de Guadalupe."}, {"id": "calcuta", "nome": "Santa Teresa de Calcutá", "pistas": ["Nasceu em Skopje e se chamava Agnes.", "Numa viagem de trem, sentiu o chamado para servir os mais pobres entre os pobres.", "Usava um sári branco de listras azuis e viveu na Índia."], "outros": ["Santa Dulce dos Pobres", "Santa Teresa d’Ávila"], "historia": "Fundou as Missionárias da Caridade e recebeu o Prêmio Nobel da Paz em 1979. Ensinava a fazer pequenas coisas com grande amor. A Igreja a lembra no dia 5 de setembro."}, {"id": "batista", "nome": "São João Batista", "pistas": ["A Igreja celebra o nascimento dele no dia 24 de junho.", "Chamava todos para preparar o caminho do Senhor.", "Batizou Jesus no rio Jordão."], "outros": ["São José", "São Bento"], "historia": "Ele anunciou ao povo a chegada de Jesus e o batizou nas águas do rio Jordão, como conta o Evangelho de São Mateus."}, {"id": "jose", "nome": "São José", "pistas": ["A Igreja o celebra em dois dias: 19 de março e 1º de maio.", "Era carpinteiro em Nazaré.", "Foi o esposo de Maria e cuidou de Jesus."], "outros": ["São João Batista", "São Francisco de Assis"], "historia": "Com o trabalho das suas mãos, sustentou a Sagrada Família e ensinou a Jesus o ofício de carpinteiro."}, {"id": "pio", "nome": "São Padre Pio", "pistas": ["Ajudou a construir um hospital chamado Casa Alívio do Sofrimento.", "Viveu em San Giovanni Rotondo, na Itália.", "Era frade capuchinho e a Igreja o lembra no dia 23 de setembro."], "outros": ["Santo Antônio", "São João Bosco"], "historia": "Capuchinho da família de São Francisco de Assis, ele rezava muito, atendia confissões e cuidava de quem sofria."}, {"id": "teresa", "nome": "Santa Teresa d’Ávila", "pistas": ["Em 1970, foi a primeira mulher proclamada Doutora da Igreja.", "Escreveu o livro Castelo Interior.", "Nasceu na Espanha, em 1515, e reformou o Carmelo."], "outros": ["Santa Teresinha", "Santa Teresa de Calcutá"], "historia": "Ela fundou vários mosteiros e escreveu livros para ensinar a rezar. É dela a frase: “Só Deus basta.”"}, {"id": "jp2", "nome": "São João Paulo II", "pistas": ["Seu nome de batismo era Karol.", "Nasceu na Polônia e viajou o mundo inteiro para encontrar as famílias e os jovens.", "Foi Papa e criou a Jornada Mundial da Juventude."], "outros": ["São João Bosco", "São Padre Pio"], "historia": "No começo do seu pontificado, em 1978, disse a todos: “Não tenhais medo!” A Igreja o lembra no dia 22 de outubro."}, {"id": "luis", "nome": "São Luís Maria de Montfort", "pistas": ["Ergueu com o povo um grande calvário em Pontchâteau.", "Nasceu na França, em 1673, e foi missionário pelas cidades do interior.", "Escreveu o Tratado da Verdadeira Devoção à Santíssima Virgem."], "outros": ["São Bento", "São João Bosco"], "historia": "Ele ensinava as pessoas a se entregarem a Jesus pelas mãos de Maria. A Igreja o lembra no dia 28 de abril."}];
+var IMG='../img/w/';
+var VALE=[30,20,10], CORES=[['#2f5d9e','#fffaf0'],['#d9a441','#2b2118'],['#4f6b3e','#fffaf0']], PADRAO={equipe:['Equipe Azul','Equipe Mostarda','Equipe Verde'],duelo:['Jogador 1','Jogador 2','Jogador 3'],solo:['Jogador 1','','']};
+var REGRAS={equipe:'Leia a pista em voz alta. A equipe que souber toca o seu sino e responde. Com uma pista, 30 pontos. Com duas, 20 pontos. Com três, 10 pontos. Se errar, a vez passa e aparece mais uma pista. No último santo, os pontos valem o dobro.',
+ duelo:'Leiam a pista. Quem souber toca o seu sino e responde. Com uma pista, 30 pontos. Com duas, 20 pontos. Com três, 10 pontos. Se errar, a vez passa e aparece mais uma pista. No último santo, os pontos valem o dobro.',
+ solo:'Leia a pista e toque o sino quando souber. Com uma pista, 30 pontos. Com duas, 20 pontos. Com três, 10 pontos. Se errar, aparece mais uma pista. No último santo, os pontos valem o dobro. Tente bater o seu recorde!'};
+var app=document.getElementById('app'), $=function(s){return app.querySelector(s)}, calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function le(k,d){try{var v=JSON.parse(localStorage.getItem('sino.'+k));return v===null?d:v}catch(e){return d}}
+function grava(k,v){try{localStorage.setItem('sino.'+k,JSON.stringify(v))}catch(e){}}
+function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+var cfg=le('cfg2',null)||{m:'equipe',n:2,q:5,nomes:{equipe:PADRAO.equipe.slice(),duelo:PADRAO.duelo.slice(),solo:PADRAO.solo.slice()}}, som=le('som',true), J=null;
+
+/* som de sino, sem arquivo */
+var ac=null;
+function toca(tom){ if(!som) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); var t=ac.currentTime;
+  [[1,.26,1.2],[2,.12,.8],[3,.06,.5],[1.505,.07,1]].forEach(function(p){ var o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=tom*p[0]; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(p[1],t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+p[2]); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+p[2]+.05); }); }catch(e){} }
+
+function toldo(cor){ var n=8,W=400,t=34,y=86,w=W/n,s='',i,c; for(i=0;i<n;i++){ c=i%2?'#fffaf0':cor; s+='<polygon points="'+(t+i*(W-2*t)/n)+',0 '+(t+(i+1)*(W-2*t)/n)+',0 '+((i+1)*w)+','+y+' '+(i*w)+','+y+'" fill="'+c+'"/><path d="M'+(i*w)+','+y+' h'+w+' v14 a'+(w/2)+','+(w/2)+' 0 0 1 '+(-w)+',0 z" fill="'+c+'"/>'; }
+  return '<svg viewBox="-2 -2 404 130" aria-hidden="true">'+s+'<rect x="0" y="84" width="400" height="4" fill="#2b2118" opacity=".16"/></svg>'; }
+
+/* ---------- abertura ---------- */
+function abertura(){
+  J=null; document.getElementById('bSair').hidden=true;
+  app.innerHTML='<div class="monta"><div><h1>Quem reconhece o santo com três pistas?</h1><p class="regras" aria-live="polite"></p>'+
+    '<div class="elenco" aria-hidden="true">'+['francisco','teresinha','carlo','dulce','dombosco'].map(function(k){return '<img src="'+IMG+k+'.webp" alt="" width="312" height="520">'}).join('')+'</div></div>'+
+    '<form class="form"><fieldset><legend class="t">Como vocês querem jogar?</legend><div class="escolha">'+[['equipe','Em equipes'],['duelo','Um contra o outro'],['solo','Jogar sozinho']].map(function(m){return '<label><input type="radio" name="m" value="'+m[0]+'"'+(cfg.m===m[0]?' checked':'')+'><span>'+m[1]+'</span></label>'}).join('')+'</div></fieldset>'+
+    '<fieldset id="fN"><legend class="t"></legend><div class="escolha">'+[2,3].map(function(n){return '<label><input type="radio" name="n" value="'+n+'"'+(cfg.n===n?' checked':'')+'><span></span></label>'}).join('')+'</div></fieldset>'+
+    '<fieldset id="fM"><legend class="t"></legend><div class="nomes">'+[0,1,2].map(function(i){return '<div class="nome" data-i="'+i+'" style="--c:'+CORES[i][0]+'"><i></i><input maxlength="22" autocomplete="off"></div>'}).join('')+'</div></fieldset>'+
+    '<fieldset><legend class="t">Quantos santos?</legend><div class="escolha">'+[[5,'5 santos, jogo rápido'],[8,'8 santos'],[12,'12 santos, jogo longo']].map(function(q){return '<label><input type="radio" name="q" value="'+q[0]+'"'+(cfg.q===q[0]?' checked':'')+'><span>'+q[1]+'</span></label>'}).join('')+'</div></fieldset>'+
+    '<button class="botao" type="submit"><svg width="28" height="28" aria-hidden="true"><use href="#liso"/></svg>Começar o jogo</button><p class="dica"></p></form></div>';
+  var f=$('form'), campos=[].slice.call(app.querySelectorAll('.nome input')), modo=null;
+  function guarda(){ if(modo) cfg.nomes[modo]=campos.map(function(x,i){return x.value.trim()||PADRAO[modo][i]}); }
+  function ajeita(){ var m=f.m.value, n=m==='solo'?1:+f.n.value;
+    if(m!==modo){ guarda(); modo=m; campos.forEach(function(x,i){ x.value=cfg.nomes[m][i]||PADRAO[m][i]; }); }
+    $('.regras').textContent=REGRAS[m]; $('#fN').hidden=m==='solo';
+    $('#fN legend').textContent=m==='equipe'?'Quantas equipes?':'Quantos jogadores?';
+    app.querySelectorAll('#fN span').forEach(function(x,i){ x.textContent=(i+2)+(m==='equipe'?' equipes':' jogadores'); });
+    $('#fM legend').textContent=m==='equipe'?'Nome da equipe':m==='duelo'?'Nome de cada um':'Seu nome';
+    campos.forEach(function(x,i){ x.parentNode.hidden=i>=n; x.setAttribute('aria-label',m==='equipe'?'Nome da equipe '+(i+1):m==='duelo'?'Nome do jogador '+(i+1):'Seu nome'); });
+    $('.dica').textContent=m==='equipe'?'No computador, cada equipe toca o sino pela tecla 1, 2 ou 3.':m==='duelo'?'No computador, cada um toca o sino pela tecla 1, 2 ou 3.':'No computador, você também toca o sino pela tecla 1.'; }
+  f.addEventListener('change',ajeita); ajeita();
+  f.addEventListener('submit',function(ev){ ev.preventDefault(); guarda(); cfg.m=modo; if(modo!=='solo') cfg.n=+f.n.value; cfg.q=+f.q.value; grava('cfg2',cfg); comeca(); });
+}
+
+/* sorteio sem repetir santo de uma partida para a outra, enquanto houver santo novo */
+function sorteia(q){ var vistos=le('vistos',[]), novos=mix(SANTOS.filter(function(s){return vistos.indexOf(s.id)<0})), velhos=mix(SANTOS.filter(function(s){return vistos.indexOf(s.id)>=0}));
+  if(novos.length<q) vistos=[];
+  var l=novos.concat(velhos).slice(0,q); grava('vistos',vistos.concat(l.map(function(s){return s.id}))); return l; }
+
+/* ---------- partida ---------- */
+var N=2, NOMES=[];
+function solo(){return cfg.m==='solo'}
+function comeca(){ N=solo()?1:cfg.n; NOMES=cfg.nomes[cfg.m]; J={l:sorteia(cfg.q),i:0,pts:[0,0,0].slice(0,N)}; document.getElementById('bSair').hidden=false;
+  app.innerHTML='<div class="partida"><section class="mesa"><div class="andamento" id="and"></div><h2 id="per" tabindex="-1">Quem é o santo?</h2><div class="fichas" id="fic" aria-live="polite"></div><p class="recado t" id="rec" role="status"></p><p class="historia" id="his" hidden></p><div class="opcoes" id="opc" tabindex="-1" role="group" aria-label="Opções de resposta" hidden></div><div class="acoes" id="aco"></div></section>'+
+    '<div class="barraca" id="bar"><div class="toldo">'+toldo('#2f5d9e')+'</div><div class="vao"><img class="santo" id="san" alt=""><div class="pano" aria-hidden="true"><svg viewBox="0 0 120 170"><use href="#duvida"/></svg></div></div><div class="balcao"><p class="placa t" id="pla"></p></div></div>'+
+    '<div class="sinos" style="--n:'+N+'">'+J.pts.map(function(p,i){return '<button class="equipe" type="button" data-e="'+i+'" style="--c:'+CORES[i][0]+';--ct:'+CORES[i][1]+'"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#liso"/></svg><span>'+esc(NOMES[i])+'</span><b>0</b></button>'}).join('')+'</div></div>';
+  app.querySelectorAll('.equipe').forEach(function(b){ b.addEventListener('click',function(){ sino(+b.dataset.e) }) });
+  rodada(); }
+function final(){ return J.i===J.l.length-1 }
+function vale(){ return VALE[J.p-1]*(final()?2:1) }
+function pinta(){ app.querySelectorAll('.equipe').forEach(function(b,i){ var fora=J.fora.indexOf(i)>=0; b.disabled=J.fase!=='pista'||fora; b.classList.toggle('fora',fora&&J.fase!=='fim'); b.classList.toggle('vez',J.vez===i); b.querySelector('b').textContent=J.pts[i]; b.parentNode.classList.toggle('solta',J.fase!=='pista'); b.setAttribute('aria-label',NOMES[i]+', '+J.pts[i]+' pontos. Tocar o sino'); }); }
+function ficha(){ var s=J.l[J.i]; app.querySelectorAll('.ficha').forEach(function(x){x.classList.add('velha')});
+  $('#fic').insertAdjacentHTML('beforeend','<div class="ficha"><small><span>Pista '+J.p+' de 3</span><span>Vale '+vale()+' pontos</span></small><p>'+esc(s.pistas[J.p-1])+'</p></div>'); if(J.p>1&&innerWidth<=860) $('#fic').lastChild.scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'}); }
+var trocou=0;
+function acoes(l){ trocou=Date.now(); var a=$('#aco'); a.innerHTML=''; l.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='botao'+(x[2]?' linha':''); b.textContent=x[0]; b.onclick=function(){ if(Date.now()-trocou>=500) x[1](); }; a.appendChild(b); }); }
+function rodada(){ var s=J.l[J.i]; J.p=1; J.fora=[]; J.erradas=[]; J.vez=-1; J.fase='pista'; J.ord=mix([s.nome].concat(s.outros));
+  $('#bar').classList.remove('aberta');
+  setTimeout(function(){ if(!J||J.l[J.i]!==s) return; var im=$('#san'); if(!im) return; im.src=IMG+s.id+'.webp'; im.classList.toggle('largo',s.id==='fatima'); im.alt=''; },calmo||J.i===0?0:600);
+  $('#and').innerHTML='<span>Santo '+(J.i+1)+' de '+J.l.length+'</span>'+(final()?'<span class="dobro">Rodada final: vale o dobro</span>':'');
+  $('#per').textContent=s.id==='fatima'?'Quem está atrás do pano?':'Quem é o santo?'; $('#pla').textContent='Quem está atrás do pano?'; $('#fic').innerHTML=''; $('#rec').textContent=''; $('#his').hidden=true; $('#opc').hidden=true; ficha(); esperando(); }
+function esperando(){ J.fase='pista'; J.vez=-1; acoes(J.p<3?[['Mais uma pista',maisPista,1]]:[['Mostrar a resposta',function(){revela(-1)},1]]); pinta(); }
+function maisPista(){ if(J.fase!=='pista'||J.p>=3) return; J.p++; $('#rec').textContent=''; ficha(); esperando(); var b=$('#aco button'); if(b) b.focus({preventScroll:true}); }
+function sino(i){ if(!J||J.fase!=='pista'||i>=N||J.fora.indexOf(i)>=0) return; J.fase='resposta'; J.vez=i; toca([1320,1175,988][i]);
+  var b=app.querySelector('.equipe[data-e="'+i+'"]'); b.classList.remove('tocando'); void b.offsetWidth; b.classList.add('tocando');
+  $('#rec').textContent=NOMES[i]+' tocou o sino! '+(J.l[J.i].id==='fatima'?'Quem está atrás do pano?':'Quem é o santo?'); acoes([]);
+  var o=$('#opc'); o.innerHTML=''; o.style.setProperty('--c',CORES[i][0]);
+  J.ord.forEach(function(n){ var k=document.createElement('button'); k.type='button'; k.className='opcao'; k.textContent=n; k.disabled=J.erradas.indexOf(n)>=0; k.onclick=function(){responde(n)}; o.appendChild(k); });
+  o.hidden=false; pinta(); o.focus({preventScroll:true}); if(innerWidth<=860) o.scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'}); }
+function responde(n){ if(J.fase!=='resposta') return; var i=J.vez; $('#opc').hidden=true;
+  if(n===J.l[J.i].nome){ revela(i); return; }
+  J.erradas.push(n); if(!solo()) J.fora.push(i);
+  if(solo()?(J.p>=3||J.erradas.length>=2):J.fora.length>=N){ revela(-1); return; }
+  if(J.p<3){ J.p++; ficha(); }
+  $('#rec').textContent=solo()?'Ainda não. Leia mais uma pista.':'Ainda não. A vez passa.'; esperando(); }
+function revela(i){ var s=J.l[J.i], g=i>=0?vale():0; J.fase='fim'; J.vez=i; if(i>=0){ J.pts[i]+=g; toca(1568); }
+  var im=$('#san'); im.src=IMG+s.id+'.webp'; im.alt=s.nome; $('#bar').classList.add('aberta'); $('#pla').textContent=s.nome;
+  $('#rec').textContent=i>=0?(cfg.m==='equipe'?'Acertaram! ':'Acertou! ')+NOMES[i]+' ganha '+g+' pontos.':solo()?'Não foi desta vez. '+(s.id==='fatima'?'Conheça os pastorinhos.':'Conheça o santo.'):'Ninguém acertou desta vez. '+(s.id==='fatima'?'Conheçam os pastorinhos.':'Conheçam o santo.');
+  $('#per').textContent=s.nome; $('#fic').innerHTML=''; var h=$('#his'); h.textContent=s.historia; h.hidden=false; $('#opc').hidden=true;
+  acoes([final()?['Ver o placar final',placar]:['Próximo santo',function(){J.i++;rodada();topo()}]]); pinta(); $('#aco button').focus({preventScroll:true}); topo(); }
+function topo(){ if(innerWidth<=860) scrollTo({top:0,behavior:calmo?'auto':'smooth'}); }
+
+/* ---------- final ---------- */
+function placar(){ var o=J.pts.map(function(p,i){return{p:p,i:i}}).sort(function(a,b){return b.p-a.p}), emp=o.length>1&&o[0].p===o[1].p, rec=0, novo=false, ids=J.l.map(function(s){return s.id}).filter(function(k){return k!=='fatima'}).slice(0,7);
+  if(solo()){ var R=le('recorde',{}); rec=R[cfg.q]||0; novo=o[0].p>rec; if(novo){ R[cfg.q]=o[0].p; grava('recorde',R); } }
+  J=null; document.getElementById('bSair').hidden=true; toca(1320); setTimeout(function(){toca(1760)},260);
+  app.innerHTML='<div class="final"><h1 tabindex="-1">'+(solo()?(novo?'Novo recorde!':'Fim do jogo!'):emp?(o.length>2&&o[2].p<o[0].p?'Empate!':cfg.m==='equipe'?'Empate! As equipes chegaram juntas.':'Empate! Vocês chegaram juntos.'):esc(NOMES[o[0].i])+' venceu!')+'</h1><ul class="placar">'+o.map(function(x){return '<li style="--c:'+CORES[x.i][0]+';--ct:'+CORES[x.i][1]+'"><span>'+esc(NOMES[x.i])+'</span><b>'+x.p+'</b></li>'}).join('')+'</ul><div class="elenco" aria-hidden="true">'+ids.map(function(k){return '<img src="'+IMG+k+'.webp" alt="" width="312" height="520">'}).join('')+'</div><p>'+(solo()?(novo?'':'Seu recorde é de '+rec+' pontos. ')+'Conte para alguém da família de qual santo você gostou mais.':'Agora cada um conta de qual santo gostou mais.')+'</p><div class="acoes"><button class="botao" type="button" id="de">Jogar de novo</button><button class="botao linha" type="button" id="mu">Mudar o jogo</button></div></div>';
+  $('#de').onclick=comeca; $('#mu').onclick=abertura; $('h1').focus({preventScroll:true}); scrollTo(0,0); }
+
+/* ---------- barra ---------- */
+var bSom=document.getElementById('bSom'), bC=document.getElementById('bCheia'), jan=document.getElementById('jSair');
+function pSom(){ bSom.textContent=som?'Som ligado':'Som desligado'; bSom.setAttribute('aria-pressed',som); } pSom();
+bSom.onclick=function(){ som=!som; grava('som',som); pSom(); toca(1320); };
+var raiz=document.documentElement, pede=raiz.requestFullscreen||raiz.webkitRequestFullscreen; if(!pede) bC.hidden=true;
+bC.onclick=function(){ var d=document; if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d); else pede.call(raiz); };
+document.getElementById('bSair').onclick=function(){ jan.showModal(); };
+document.getElementById('jFica').onclick=function(){ jan.close(); };
+document.getElementById('jVai').onclick=function(){ jan.close(); abertura(); };
+document.addEventListener('keydown',function(ev){ if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||jan.open||!J||/INPUT/.test(ev.target.tagName)) return; if(ev.key>='1'&&ev.key<='3') sino(+ev.key-1); });
+abertura();
+})();
+</script>
+</body>
+</html>
