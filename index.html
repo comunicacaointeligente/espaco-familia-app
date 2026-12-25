@@ -56,6 +56,11 @@ p{margin:0}
 .card .im video.jv{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .card .selo{position:absolute;left:10px;top:10px;background:rgba(9,15,22,.8);color:var(--gold);font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
 .card .cad{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(9,15,22,.85);display:grid;place-items:center}
+.card .som{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(9,15,22,.85);border:1px solid rgba(250,188,76,.45);display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.card .som svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card .som[aria-pressed="true"]{background:var(--gold)}
+.card .som[aria-pressed="true"] svg{stroke:#090f16}
+.card .som:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .card .cad svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:2}
 .card b{font-family:var(--serif);font-size:18px;line-height:1.2}
 .card small{color:var(--muted);font-size:13.5px}
@@ -464,7 +469,7 @@ body.modo-cine .tabbar button[aria-current="true"]{color:#d9b44a}
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 </head>
-<body data-build="FAMILIA-VITRINE-2026-12-25-MESA-SANTOS" data-app="APP-ebf3d49eff">
+<body data-build="FAMILIA-VITRINE-2026-12-25-JOGOS-SOM" data-app="APP-e3cb0a5f06">
 <div class="app">
   <aside class="side">
     <div class="marca"><span class="mk" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 34C16 26 24 16 33 6"/><path d="M14 27c-4-1-7 0-9 3 4 1 7 0 9-3zM19 21c-1-4-4-6-8-6 0 4 3 6 8 6zM21 20c4 0 7-2 8-6-4 0-7 2-8 6zM25 15c-1-4-3-6-7-7 0 4 3 6 7 7zM27 13c4 0 6-2 7-5-4 0-6 2-7 5zM16 25c4 1 7 0 9-3-4-1-7 0-9 3z"/></g></svg></span><div><b>Espa&#231;o da Fam&#237;lia</b><small>IA do Catequista</small></div></div>
@@ -1835,10 +1840,22 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecharLeit
 render(); renderIgreja(); carregarLiturgia(); visita();
 /* JOGOS-ASSINANTES 24/12/2026: os jogos abrem so para quem entrou. O cartao ganha o cadeado; o codigo vai ao jogo por mensagem entre janelas (nunca no endereco) e o jogo confere na ponte. */
 var OJ='https://comunicacaointeligente.github.io';
-function jogosVid(){ [].forEach.call(document.querySelectorAll('video.jv'),function(v){ try{ v.muted=true; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }); }
+function jogosVid(){ [].forEach.call(document.querySelectorAll('video.jv'),function(v){ try{ if(!v.getAttribute('data-som')) v.muted=true; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }); }
 ['touchstart','scroll','click'].forEach(function(t){ window.addEventListener(t,jogosVid,{once:true,passive:true,capture:true}); });
 function jogosCad(){ var lib=ehAssinante(); [].forEach.call(document.querySelectorAll('a[data-jogo]'),function(a){ var im=a.querySelector('.im'), c=a.querySelector('.cad'), se=a.querySelector('.selo'); if(lib){ if(c) c.parentNode.removeChild(c); if(se) se.textContent='Novo'; } else { if(!c&&im) im.insertAdjacentHTML('beforeend',cad); if(se) se.textContent='Plano da Fam\xedlia'; } }); }
 var renderBaseJogos=render; render=function(){ renderBaseJogos.apply(this,arguments); jogosCad(); };
+/* JOGOS-SOM 25/12/2026: botao de som na capa em video. Liga a narracao so daquele cartao, toca uma vez e volta ao mudo; o toque no botao nao abre o jogo. */
+var somOff='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>', somOn='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function jogosSomFim(v){ var b=v.parentNode.querySelector('.som'); v.muted=true; v.removeAttribute('data-som'); v.loop=true; if(b){ b.innerHTML=somOff; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Ligar a narra\xe7\xe3o'); } }
+function jogosSom(b){ var v=b.parentNode.querySelector('video.jv'); if(!v) return; var ligar=!v.getAttribute('data-som');
+  [].forEach.call(document.querySelectorAll('video.jv'),function(x){ if(x.getAttribute('data-som')){ jogosSomFim(x); var q=x.play(); if(q&&q.catch) q.catch(function(){}); } });
+  if(!ligar) return;
+  v.setAttribute('data-som','1'); v.loop=false; try{ v.currentTime=0; }catch(e){} v.muted=false; b.innerHTML=somOn; b.setAttribute('aria-pressed','true'); b.setAttribute('aria-label','Desligar a narra\xe7\xe3o');
+  var p=v.play(); if(p&&p.catch) p.catch(function(){ jogosSomFim(v); }); }
+function jogosSomBtn(){ [].forEach.call(document.querySelectorAll('a[data-jogo] .im'),function(im){ if(im.querySelector('.som')) return; im.insertAdjacentHTML('beforeend','<span class="som" role="button" tabindex="0" aria-pressed="false" aria-label="Ligar a narra\xe7\xe3o">'+somOff+'</span>'); var v=im.querySelector('video.jv'); if(v&&!v.getAttribute('data-somfim')){ v.setAttribute('data-somfim','1'); v.addEventListener('ended',function(){ if(v.getAttribute('data-som')){ jogosSomFim(v); var p=v.play(); if(p&&p.catch) p.catch(function(){}); } }); } }); }
+jogosSomBtn(); var renderBaseSom=render; render=function(){ renderBaseSom.apply(this,arguments); jogosSomBtn(); };
+document.addEventListener('click',function(e){ var b=e.target&&e.target.closest?e.target.closest('.som'):null; if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); jogosSom(b); },true);
+document.addEventListener('keydown',function(e){ var b=e.target&&e.target.closest?e.target.closest('.som'):null; if(!b||(e.key!=='Enter'&&e.key!==' ')) return; e.preventDefault(); e.stopImmediatePropagation(); jogosSom(b); },true);
 document.addEventListener('click',function(e){ var a=e.target&&e.target.closest?e.target.closest('a[data-jogo]'):null; if(!a) return; e.preventDefault(); e.stopPropagation();
   if(!ehAssinante()){ abrirModal('plano'); return; }
   var u=a.getAttribute('href'), cod=st.codigo, w=null; ev('FamiliaAbriuJogo',{jogo:a.getAttribute('data-jogo')});
