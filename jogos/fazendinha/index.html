@@ -985,7 +985,7 @@ function renderIso(){
     const add = (tag, cls, gx, gy, w, inner, attrs) => { const el = document.createElement(tag); el.className = "o " + cls; el.innerHTML = inner; if (attrs) Object.keys(attrs).forEach(a=>el.setAttribute(a, attrs[a])); place(el, gx, gy, w); box.appendChild(el); return el; };
     DECO.forEach(d=>add("div","deco",d[1],d[2],d[3],PIC(d[0],d[4]),{"aria-hidden":"true"}));
     BUILDS.forEach(b=>{ const at = OBRA_AT[b.id]; if (!at) return;
-      if (S.built[b.id]) add("button","obra",at[0],at[1],b.id==="poco"?1.15:1.38,`<span class="hit"></span>`+PIC(b.id,"obra")+`<img class="who" src="${IMG(b.saint)}" alt="">`,{"data-lot":b.id,"aria-label":`${b.nm}, com ${SAINTS[b.saint].nm}`});
+      if (S.built[b.id]) add("button","obra",at[0],at[1],b.id==="poco"?1.15:b.id==="praca"?1.8:1.38,`<span class="hit"></span>`+PIC(b.id,"obra")+`<img class="who" src="${IMG(b.saint)}" alt="">`,{"data-lot":b.id,"aria-label":`${b.nm}, com ${SAINTS[b.saint].nm}`});
       else if (b.stage <= st) { add("button","lot",at[0],at[1],1.2,`<span class="hit"></span><span class="sign"></span>`,{"data-lot":b.id,"aria-label":`Terreno da obra ${b.nm}: toque para ver`});
         const lb = add("div","lbl",at[0],at[1],1.2,`<span class="sign" style="visibility:hidden"></span><span class="tag">${esc(b.nm)}</span>`,{"aria-hidden":"true"}); lb.style.zIndex = 900; }
     });
