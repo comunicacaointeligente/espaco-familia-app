@@ -184,6 +184,40 @@ button{font:inherit}
 footer{color:var(--muted);font-size:13px;font-weight:700;display:grid;gap:4px}
 footer p{margin:0;max-width:80ch}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== mapa isometrico ===== */
+.isowrap{background:linear-gradient(#cdebfb,#eaf7ee 55%);border:2px solid var(--line);border-radius:22px;overflow:auto;box-shadow:0 6px 18px #15397a12;-webkit-overflow-scrolling:touch;margin-bottom:12px}
+#iso{isolation:isolate;position:relative;width:100%;min-width:780px;aspect-ratio:12/9.1;user-select:none;-webkit-user-select:none}
+#iso .ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#iso .o{position:absolute;transform:translate(-50%,-100%);padding:0;margin:0;border:0;background:none;line-height:0;-webkit-tap-highlight-color:transparent}
+#iso .o{pointer-events:none}
+#iso .o .hit{position:absolute;left:0;right:0;bottom:0;height:100%;pointer-events:auto;cursor:pointer}
+#iso .plot3 .hit{height:auto;aspect-ratio:512/328;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#iso .obra .hit{height:62%;clip-path:ellipse(50% 50%)}
+#iso .o img{pointer-events:none}
+#iso .o img.main{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #2a3a1a38)}
+#iso .o:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:12px}
+#iso .plot3 img.young{transform:scale(.86);transform-origin:50% 90%;filter:saturate(.8) drop-shadow(0 3px 2px #2a3a1a38)}
+#iso .plot3.ready img.main{animation:isoPop 1.1s ease-in-out infinite;filter:drop-shadow(0 0 7px #ffe06a) drop-shadow(0 3px 2px #2a3a1a38)}
+#iso .tm,#iso .tag{position:absolute;left:50%;transform:translateX(-50%);font:800 12px/1 "Nunito",system-ui,sans-serif;white-space:nowrap;border-radius:999px;padding:4px 8px;pointer-events:none}
+#iso .tm{bottom:6%;background:#15397ad9;color:#fff}
+#iso .tag{top:-8px;background:#fff;color:var(--navy);box-shadow:0 2px 6px #15397a33;display:flex;align-items:center;gap:4px}
+#iso .tag.go{background:var(--sun);animation:isoPop 1.1s ease-in-out infinite}
+#iso .tag svg{width:13px;height:13px}
+#iso .lot{opacity:.9}
+#iso .lbl{pointer-events:none}
+#iso .sign{display:block;width:100%;aspect-ratio:2/1;background:repeating-linear-gradient(45deg,#fff6 0 6px,#fff0 6px 12px);border:2px dashed #7a5a2a;border-radius:50%;}
+#iso .o img.who{position:absolute;left:-4%;bottom:2%;width:34%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:50%;border:2px solid #fff;background:#fff;box-shadow:0 2px 6px #15397a40}
+#iso .o img.baby{position:absolute;right:-18%;bottom:-4%;width:52%;height:auto}
+#iso .ani.idle img.main{animation:isoBob 2.4s ease-in-out infinite}
+@keyframes isoPop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#iso .tag.go{animation-name:isoPopC}
+@keyframes isoPopC{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes isoBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-1.5deg)}}
+@media (prefers-reduced-motion:reduce){#iso *{animation:none!important}}
+.isohint{font-size:13px;font-weight:700;color:var(--muted);margin:-4px 4px 10px}
+.plots{display:none!important}
+.tab[data-tab="vila"]{display:none}
 </style>
 </head>
 <body>
@@ -209,6 +243,9 @@ footer p{margin:0;max-width:80ch}
     <button class="btn sun bell" id="bellBtn"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z" fill="#fff" stroke="#15397a" stroke-width="1.8"/><circle cx="12" cy="19.5" r="2" fill="#15397a"/></svg><span id="bellTxt">Desafio da fé</span></button>
   </div>
 
+  <div class="isowrap" id="isowrap"><div id="iso" role="group" aria-label="Mapa da fazenda e da Vila Boa Semente"></div></div>
+  <p class="isohint">Arraste o mapa para ver a fazenda toda. Toque nos canteiros, nos bichos e nos lugares.</p>
+
   <nav class="tabs" role="tablist" aria-label="Partes do jogo">
     <button class="tab" role="tab" data-tab="roca" aria-selected="true">Roça e feira<span class="dot" id="dot-roca" hidden></span></button>
     <button class="tab" role="tab" data-tab="vila" aria-selected="false">A vila</button>
@@ -225,7 +262,7 @@ footer p{margin:0;max-width:80ch}
   <div class="grid" data-panel="roca">
     <section class="panel" aria-labelledby="h-roca">
       <h2 id="h-roca">A roça</h2>
-      <p class="sub">Escolha a semente e toque num canteiro vazio. Quando brilhar, toque de novo para colher.</p>
+      <p class="sub">Escolha a semente aqui e toque num canteiro vazio do mapa. Quando brilhar, toque de novo para colher.</p>
       <div class="seeds" id="seeds"></div>
       <div class="plots" id="plots"></div>
       <div class="row">
@@ -555,7 +592,7 @@ function beep(freqs, type="triangle", gap=0.07, vol=0.07){
 /* ---------- Roça ---------- */
 function renderSeeds(){
   const st = stageIdx();
-  $("seeds").innerHTML = Object.entries(CROPS).filter(([k])=>k!=="ovos").map(([k,c])=>{
+  $("seeds").innerHTML = Object.entries(CROPS).filter(([k,c])=>c.stage<99).map(([k,c])=>{
     const lock = c.stage > st;
     return `<button class="seed ${S.sel===k?"on":""} ${lock?"lock":""}" data-k="${k}" ${lock?"disabled":""} aria-pressed="${S.sel===k}">${ICON[k]}<span>${c.nm}<small>${lock?`Libera ${c.stage===1?"no":"na"} ${STAGES[c.stage].nm}`:`${c.seed} moedas · ${Math.round(c.time*growMult())}s`}</small></span></button>`;
   }).join("");
@@ -598,13 +635,13 @@ function plant(i, quiet){
   const c = CROPS[S.sel];
   if (S.coins < c.seed) { if (!quiet) toast(`Faltam moedas para a semente de ${c.nm.toLowerCase()}. Venda algo na feira!`); return false; }
   S.coins -= c.seed; S.plots[i] = {k:S.sel, at:Date.now(), m:growMult()}; S.planted++;
-  if (!quiet) { beep([392,523]); floatAt($("plots").children[i], `-${c.seed}`, "#c9951a"); }
+  if (!quiet) { beep([392,523]); floatAt(plotEl(i), `-${c.seed}`, "#c9951a"); }
   return true;
 }
 function harvest(i, quiet){
   const p = S.plots[i]; if (!p || plotState(p).kind!=="ready") return false;
   S.barn[p.k] = (S.barn[p.k]||0) + 1; S.plots[i] = null;
-  if (!quiet) { beep([523,659,784]); floatAt($("plots").children[i], `+1 ${CROPS[p.k].nm}`, "#2e7d32"); }
+  if (!quiet) { beep([523,659,784]); floatAt(plotEl(i), `+1 ${CROPS[p.k].nm}`, "#2e7d32"); }
   return true;
 }
 $("plots").addEventListener("click", e=>{
@@ -646,7 +683,7 @@ $("barn").addEventListener("click", e=>{
 /* ---------- Pedidos ---------- */
 function newReq(){
   const st = stageIdx();
-  const ks = Object.keys(CROPS).filter(k=>CROPS[k].stage<=st || (k==="ovos" && S.ups.galinheiro));
+  const ks = Object.keys(CROPS).filter(k=>CROPS[k].stage<=st || (k==="ovos" && (S.ups.galinheiro || (S.animals && S.animals.galinha))));
   const k = ks[Math.floor(Math.random()*ks.length)];
   const n = NEIGH[Math.floor(Math.random()*NEIGH.length)];
   const qty = 2 + Math.floor(Math.random()*(2+st));
@@ -702,7 +739,7 @@ function doBuild(id){
   S.coins -= b.cost; S.built[id] = Date.now(); S.joy += b.joy;
   if (!S.met.includes(b.saint)) S.met.push(b.saint);
   beep([523,659,784,1046,784,1046],"triangle",0.09,0.08);
-  showTab("vila");
+  if (TAB==="vila") showTab("roca");
   refresh(id);
   saintModal(b, true);
 }
@@ -872,6 +909,117 @@ function renderTown(newId){
 function lotClick(e){ const l = e.target.closest("[data-lot]"); if (!l) return; if (e.type==="keydown" && e.key!=="Enter" && e.key!==" ") return; e.preventDefault(); showTab("obras"); const c = $("b-"+l.dataset.lot); if (c) { c.scrollIntoView({behavior:"smooth", block:"center"}); c.animate([{boxShadow:"0 0 0 0 #ffc930"},{boxShadow:"0 0 0 6px #ffc930"},{boxShadow:"0 0 0 0 #ffc930"}],{duration:1200}); } }
 $("town").addEventListener("click", lotClick); $("town").addEventListener("keydown", lotClick);
 
+
+/* ================= MAPA ISOMETRICO ================= */
+const GRID = 12, HEAD = 1.9, TOTH = 9.1, TH = 0.29;
+const pos = (gx,gy) => ({l:(6 + (gx-gy)/2)/GRID*100, t:(HEAD + (gx+gy)*TH)/TOTH*100});
+const PH = c => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><path d="M50 30 92 50 50 72 8 50z" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M8 50V36L50 14l42 22v14L50 30z" fill="${c}" opacity=".75"/></svg>`);
+const PHC = {canteiro:"#8a5a3b", bicho:"#f4ead8", obra:"#d9c7a8", casa:"#d8573f", verde:"#5fae4a"};
+const PIC = (n, kind) => `<img class="main" src="img/${n}.webp" alt="" onerror="this.onerror=null;this.src='${PH(PHC[kind||"obra"])}'">`;
+const HEART = `<svg viewBox="0 0 24 24"><path d="M12 21C4 14.5 2 11 2 7.8 2 5 4.2 3 6.8 3c2 0 3.6 1 5.2 3 1.6-2 3.200-3 5.200-3C19.800 3 22 5 22 7.800 22 11 20 14.500 12 21z" fill="#e2566e"/></svg>`;
+const ANIM = {
+  galinha:{nm:"Galinha", art:"a", baby:"pintinho", prod:"ovos",  cost:30,  time:30, stage:0, at:[1.2,7.0], w:0.62},
+  vaca:   {nm:"Vaca",    art:"a", baby:"bezerro",  prod:"leite", cost:80,  time:60, stage:1, at:[2.6,9.0], w:1.05},
+  ovelha: {nm:"Ovelha",  art:"a", baby:"cordeiro", prod:"la",    cost:120, time:90, stage:2, at:[1.3,10.8], w:0.9}
+};
+CROPS.leite = {nm:"Leite", seed:0, time:0, price:16, stage:99};
+CROPS.la    = {nm:"Lã",    seed:0, time:0, price:26, stage:99};
+ICON.leite = `<img class="crop" src="img/leite.webp" alt="" onerror="this.style.visibility='hidden'">`;
+ICON.la    = `<img class="crop" src="img/la.webp" alt="" onerror="this.style.visibility='hidden'">`;
+const OBRA_AT = {cruzeiro:[3.5,0.8], biblioteca:[5.4,0.8], capela:[7.3,0.8], escola:[9.2,0.8], posto:[11.1,0.9], poco:[6.7,3.5], praca:[8.8,3.6], oficina:[10.9,3.6]};
+const PLOT_AT = i => [5.9 + (i%4)*1.5, 6.8 + Math.floor(i/4)*1.5];
+const DECO = [["casinha",1.3,1.7,1.6,"casa"],["celeiro",2.7,4.0,1.7,"casa"],["banca-feira",4.2,4.9,1.3,"obra"],["arvore",0.5,4.7,1.1,"verde"],["arvore",3.9,11.7,1.1,"verde"],["arbusto-flores",11.6,11.6,.7,"verde"],["arbusto-flores",0.5,0.9,.7,"verde"],["arbusto-flores",4.4,2.9,.7,"verde"]];
+function animals(){ if (!S.animals || typeof S.animals!=="object") S.animals = {}; return S.animals; }
+function aniState(k){
+  const a = animals()[k], d = ANIM[k];
+  if (!a) return {kind: stageIdx() >= d.stage ? "buy" : "lock"};
+  if (!a.at) return {kind:"care"};
+  const left = Math.ceil((a.at + d.time*1000 - Date.now())/1000);
+  return left > 0 ? {kind:"wait", left} : {kind:"ready"};
+}
+function aniTap(k, el){
+  const d = ANIM[k], st = aniState(k), A = animals();
+  if (st.kind==="lock") { toast(`${d.nm}: chega quando a vila virar ${STAGES[d.stage].nm}.`); return; }
+  if (st.kind==="buy") {
+    if (S.coins < d.cost) { toast(`Faltam moedas para trazer a ${d.nm.toLowerCase()}: custa ${d.cost}.`); return; }
+    S.coins -= d.cost; A[k] = {care:0, at:0, baby:false}; beep([392,523,659]); floatAt(el, `-${d.cost}`, "#c9951a");
+    toast(`A ${d.nm.toLowerCase()} chegou à fazenda! Toque nela para cuidar.`);
+  } else if (st.kind==="care") {
+    A[k].care++; A[k].at = Date.now(); beep([659,784]); floatAt(el, "♥", "#e2566e");
+    if (A[k].care >= 3 && !A[k].baby) { A[k].baby = true; S.joy += 2; toast(`Nasceu um ${d.baby}! Quem cuida bem vê a vida crescer.`); }
+  } else if (st.kind==="wait") {
+    toast(`${d.nm} bem cuidada. Faltam ${st.left} segundos.`);
+  } else {
+    const n = A[k].baby ? 2 : 1; S.barn[d.prod] = (S.barn[d.prod]||0) + n; A[k].at = 0;
+    beep([523,659,784]); floatAt(el, `+${n} ${CROPS[d.prod].nm}`, "#2e7d32");
+  }
+  refresh();
+}
+function plotEl(i){ return document.querySelector(`#iso [data-i="${i}"]`) || $("plots").children[i]; }
+function plotTap(i){
+  const st = plotState(S.plots[i]);
+  if (st.kind==="empty") plant(i);
+  else if (st.kind==="ready") harvest(i);
+  else toast(`${CROPS[S.plots[i].k].nm} crescendo: faltam ${st.left} segundos.`);
+  refresh();
+}
+let isoSig = "";
+function place(el, gx, gy, w){ const p = pos(gx,gy); el.style.left = p.l+"%"; el.style.top = p.t+"%"; el.style.width = (w/GRID*100)+"%"; el.style.zIndex = Math.round((gx+gy)*10); }
+function renderIso(){
+  const box = $("iso"); if (!box) return;
+  ensurePlots();
+  const st = stageIdx();
+  const sig2 = [S.plots.length, st, Object.keys(S.built).join(","), Object.keys(animals()).map(k=>k+(animals()[k].baby?1:0)).join(",")].join("|");
+  if (sig2 !== isoSig) {
+    isoSig = sig2;
+    const g = (gx,gy)=>{ const p = pos(gx,gy); return (p.l*10).toFixed(1)+","+(p.t*7.583).toFixed(1); };
+    let h = `<svg class="ground" viewBox="0 0 1000 758.3" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="${g(0,0)} ${g(12,0)} ${g(12,12)} ${g(0,12)}" fill="#7cc35f"/>
+      <polygon points="${g(0,0)} ${g(12,0)} ${g(12,12)} ${g(0,12)}" fill="none" stroke="#5fae4a" stroke-width="10" stroke-linejoin="round"/>
+      <polygon points="${g(0,5.3)} ${g(12,5.3)} ${g(12,6.1)} ${g(0,6.1)}" fill="#e3c592"/>
+      <polygon points="${g(4.7,5.3)} ${g(5.3,5.3)} ${g(5.3,2.2)} ${g(4.7,2.2)}" fill="#e3c592"/>
+      <polygon points="${g(4.7,6.1)} ${g(5.3,6.1)} ${g(5.3,12)} ${g(4.7,12)}" fill="#e3c592"/>
+      <polygon points="${g(0.2,6.6)} ${g(4.3,6.6)} ${g(4.3,11.8)} ${g(0.2,11.8)}" fill="#8fd06e"/>
+    </svg>`;
+    box.innerHTML = h;
+    const add = (tag, cls, gx, gy, w, inner, attrs) => { const el = document.createElement(tag); el.className = "o " + cls; el.innerHTML = inner; if (attrs) Object.keys(attrs).forEach(a=>el.setAttribute(a, attrs[a])); place(el, gx, gy, w); box.appendChild(el); return el; };
+    DECO.forEach(d=>add("div","deco",d[1],d[2],d[3],PIC(d[0],d[4]),{"aria-hidden":"true"}));
+    BUILDS.forEach(b=>{ const at = OBRA_AT[b.id]; if (!at) return;
+      if (S.built[b.id]) add("button","obra",at[0],at[1],b.id==="poco"?1.15:1.38,`<span class="hit"></span>`+PIC(b.id,"obra")+`<img class="who" src="${IMG(b.saint)}" alt="">`,{"data-lot":b.id,"aria-label":`${b.nm}, com ${SAINTS[b.saint].nm}`});
+      else if (b.stage <= st) { add("button","lot",at[0],at[1],1.2,`<span class="hit"></span><span class="sign"></span>`,{"data-lot":b.id,"aria-label":`Terreno da obra ${b.nm}: toque para ver`});
+        const lb = add("div","lbl",at[0],at[1],1.2,`<span class="sign" style="visibility:hidden"></span><span class="tag">${esc(b.nm)}</span>`,{"aria-hidden":"true"}); lb.style.zIndex = 900; }
+    });
+    S.plots.forEach((_,i)=>{ const at = PLOT_AT(i); add("button","plot3",at[0],at[1],1.42,"",{"data-i":i}); });
+    Object.keys(ANIM).forEach(k=>{ const d = ANIM[k], a = animals()[k];
+      add("button","ani"+(a?" idle":""),d.at[0],d.at[1],d.w,(a?PIC(k,"bicho"):`<span class="sign"></span>`)+(a&&a.baby?`<img class="baby" src="img/${d.baby}.webp" alt="" onerror="this.remove()">`:"")+`<span class="tag"></span><span class="hit"></span>`,{"data-ani":k}); });
+  }
+  S.plots.forEach((p,i)=>{
+    const el = box.querySelector(`[data-i="${i}"]`); if (!el) return;
+    const s = plotState(p), young = s.kind==="grow" && s.pct >= 0.5;
+    const key = s.kind + (p?p.k:"") + (s.kind==="grow" ? (s.pct<0.5?"b":"y") : "");
+    if (el.dataset.key !== key) {
+      el.dataset.key = key; el.className = "o plot3 " + s.kind;
+      const n = s.kind==="empty" ? "canteiro-vazio" : (s.kind==="grow" && !young) ? "canteiro-broto" : "canteiro-" + p.k;
+      el.innerHTML = `<span class="hit"></span>` + PIC(n,"canteiro").replace('class="main"', `class="main${young?" young":""}"`) + (s.kind==="grow" ? `<span class="tm"></span>` : s.kind==="ready" ? `<span class="tag go">Colher!</span>` : "");
+    }
+    if (s.kind==="grow") el.querySelector(".tm").textContent = s.left + "s";
+    el.setAttribute("aria-label", `Canteiro ${i+1}: ${s.kind==="empty"?"vazio, toque para plantar":s.kind==="ready"?CROPS[p.k].nm+" pronto para colher":CROPS[p.k].nm+" crescendo, faltam "+s.left+" segundos"}`);
+  });
+  Object.keys(ANIM).forEach(k=>{
+    const el = box.querySelector(`[data-ani="${k}"]`); if (!el) return;
+    const d = ANIM[k], s = aniState(k), tag = el.querySelector(".tag");
+    const txt = s.kind==="lock" ? `${d.nm}: ${d.stage===1?"no":"na"} ${STAGES[d.stage].nm}` : s.kind==="buy" ? `${d.nm}: ${d.cost} moedas` : s.kind==="care" ? `${HEART} Cuidar` : s.kind==="wait" ? `${s.left}s` : `Recolher ${CROPS[d.prod].nm.toLowerCase()}`;
+    if (tag.dataset.t !== txt) { tag.dataset.t = txt; tag.innerHTML = txt; tag.className = "tag" + (s.kind==="care"||s.kind==="ready" ? " go" : ""); }
+    el.setAttribute("aria-label", s.kind==="lock" ? `${d.nm}: chega quando a vila virar ${STAGES[d.stage].nm}` : s.kind==="buy" ? `Trazer ${d.nm.toLowerCase()} por ${d.cost} moedas` : s.kind==="care" ? `Cuidar da ${d.nm.toLowerCase()}` : s.kind==="wait" ? `${d.nm} cuidada, faltam ${s.left} segundos` : `Recolher ${CROPS[d.prod].nm.toLowerCase()}`);
+  });
+}
+$("iso").addEventListener("click", e=>{
+  const p = e.target.closest("[data-i]"); if (p) { plotTap(+p.dataset.i); return; }
+  const a = e.target.closest("[data-ani]"); if (a) { aniTap(a.dataset.ani, a); return; }
+  if (e.target.closest("[data-lot]")) lotClick(e);
+});
+requestAnimationFrame(()=>{ const w = $("isowrap"); if (w && w.scrollWidth > w.clientWidth) w.scrollLeft = (w.scrollWidth - w.clientWidth) * 0.62; });
+
 /* ---------- Guia ---------- */
 function guide(){
   const st = stageIdx();
@@ -909,7 +1057,7 @@ let sig = "";
 function refresh(newId){
   const st = stageIdx();
   if (st > S.stageSeen) { S.stageSeen = st; ensurePlots(); queue.push(()=>stageModal(st)); if ($("modal").hidden) afterModal(); }
-  hud(); renderSeeds(); renderPlots(); renderBarn(); renderReqs(); renderUps(); renderBuilds(); renderCouncil(); guide(); renderBell(); renderDots();
+  hud(); renderSeeds(); renderPlots(); renderIso(); renderBarn(); renderReqs(); renderUps(); renderBuilds(); renderCouncil(); guide(); renderBell(); renderDots();
   const tsig = st + "|" + Object.keys(S.built).join(",") + "|" + S.kid;
   if (tsig !== sig || newId) { sig = tsig; renderTown(newId); }
   save();
@@ -924,7 +1072,7 @@ function tick(){
   }
   if (S.built.praca && now - S.lastSunday >= 8000) { const k = Math.floor((now - S.lastSunday)/8000); S.coins += 2*Math.min(k,300); S.lastSunday += k*8000; changed = true; }
   if (S.ups.galinheiro && now - S.lastEgg >= 25000) { const k = Math.floor((now - S.lastEgg)/25000); S.barn.ovos = (S.barn.ovos||0) + Math.min(k,40); S.lastEgg += k*25000; changed = true; }
-  if (changed) refresh(); else { renderPlots(); guide(); renderBell(); renderDots(); }
+  if (changed) refresh(); else { renderPlots(); renderIso(); guide(); renderBell(); renderDots(); }
 }
 
 /* ---------- Abas ---------- */
@@ -950,7 +1098,7 @@ let resetArm = false;
 $("reset").addEventListener("click", e=>{
   if (!resetArm) { resetArm = true; e.target.textContent = "Tem certeza? Toque de novo"; setTimeout(()=>{ resetArm=false; e.target.textContent="Recomeçar do zero"; }, 3000); return; }
   try { localStorage.removeItem(KEY); } catch(err){}
-  S = fresh(); sig = ""; resetArm = false; e.target.textContent = "Recomeçar do zero"; refresh(); chooseKid();
+  S = fresh(); sig = ""; isoSig = ""; resetArm = false; e.target.textContent = "Recomeçar do zero"; refresh(); chooseKid();
 });
 refresh();
 if (!S.kid) chooseKid();
