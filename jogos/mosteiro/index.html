@@ -128,6 +128,30 @@ button{font:inherit}
 footer{color:var(--muted);font-size:13px;font-weight:700;display:grid;gap:4px}
 footer p{margin:0;max-width:80ch}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== mapa isometrico do mosteiro ===== */
+#town{overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#ffe2b4,#fff3dc 45%,#eef6e4)}
+#iso{isolation:isolate;position:relative;width:100%;min-width:760px;aspect-ratio:12/9.1;user-select:none;-webkit-user-select:none}
+#iso .ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#iso .o{position:absolute;transform:translate(-50%,-100%);padding:0;margin:0;border:0;background:none;line-height:0;pointer-events:none;-webkit-tap-highlight-color:transparent}
+#iso .o .hit{position:absolute;left:0;right:0;bottom:0;height:100%;pointer-events:auto;cursor:pointer}
+#iso .sala .hit,#iso .casa .hit{height:62%;clip-path:ellipse(50% 50%)}
+#iso .o img{pointer-events:none}
+#iso .o img.main{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #2a235030)}
+#iso .o:focus-visible{outline:3px solid var(--sun,#f2b632);outline-offset:2px;border-radius:12px}
+#iso .tag{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font:800 12px/1 "Nunito",system-ui,sans-serif;white-space:nowrap;border-radius:999px;padding:4px 8px;pointer-events:none;background:#fff;color:var(--navy,#2a2350);box-shadow:0 2px 6px #2a235033}
+#iso .tag.go{background:var(--sun,#f2b632);animation:isoPopC 1.1s ease-in-out infinite}
+#iso .sign{display:block;width:100%;aspect-ratio:2/1;background:repeating-linear-gradient(45deg,#fff8 0 6px,#fff0 6px 12px);border:2px dashed #5a48b8;border-radius:50%}
+#iso .lot{opacity:.92}
+#iso .lbl{pointer-events:none}
+#iso .o img.who{position:absolute;left:-4%;bottom:2%;width:34%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:50%;border:2px solid #fff;background:#fff;box-shadow:0 2px 6px #2a235040}
+#iso .o.dir img.who{left:auto;right:-4%}
+#iso .pal img.main{filter:drop-shadow(0 3px 2px #2a235040)}
+#iso .novo img.main{animation:isoNew 1.2s ease-out .5s 1 both}
+@keyframes isoPopC{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes isoNew{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#iso *{animation:none!important}}
+.isohint{font-size:13px;font-weight:700;color:var(--muted);margin:8px 6px 10px}
 </style>
 </head>
 <body>
@@ -159,6 +183,7 @@ footer p{margin:0;max-width:80ch}
 
   <section class="scene" data-panel="mosteiro" aria-label="O mosteiro">
     <div id="town"></div>
+    <p class="isohint">Arraste o mapa para ver o mosteiro todo. Toque num lugar para saber mais.</p>
     <div class="cap"><b id="townName">Casinha de oração</b><span id="townInfo"></span></div>
   </section>
   <section class="panel" data-panel="mosteiro" aria-labelledby="h-obras">
@@ -706,6 +731,56 @@ function renderTown(newId){
   s += `</svg>`;
   $("town").innerHTML = s;
 }
+
+
+/* ================= MAPA ISOMETRICO DO MOSTEIRO ================= */
+const GRID = 12, HEAD = 1.9, TOTH = 9.1, TH = 0.29;
+const isoPos = (gx,gy) => ({l:(6 + (gx-gy)/2)/GRID*100, t:(HEAD + (gx+gy)*TH)/TOTH*100});
+const PH = c => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><path d="M50 30 92 50 50 72 8 50z" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M8 50V36L50 14l42 22v14L50 30z" fill="${c}" opacity=".75"/></svg>`);
+const PIC = (n, c) => `<img class="main" src="img/${n}.webp" alt="" onerror="this.onerror=null;this.src='${PH(c||"#e3d6bb")}'">`;
+const CASA_AT = [7.3,7.6], CASA_W = [1.7,2.3,3.6,4.4];
+const SALA_AT = {francisco:[3.2,1.0], antonio:[5.6,0.8], teresinha:[8.0,0.8], dombosco:[10.4,1.2], aparecida:[11.0,3.7], bernadette:[11.0,6.2], fatima:[11.0,8.7], dulce:[10.6,11.0], juandiego:[8.1,11.2], calcuta:[5.5,11.2], carlo:[3.0,10.9], bento:[1.1,8.3]};
+const SALA_W = {};
+const DECO = [["arvore",0.6,0.7,1.1],["arvore",1.0,3.6,1.1],["arvore",0.8,11.6,1.0],["arbusto-flores",1.3,5.9,.7],["arbusto-flores",8.6,3.2,.7],["arbusto-flores",3.6,8.4,.7]];
+function isoPlace(el, gx, gy, w){ const p = isoPos(gx,gy); el.style.left = p.l+"%"; el.style.top = p.t+"%"; el.style.width = (w/GRID*100)+"%"; el.style.zIndex = Math.round((gx+gy)*10); }
+renderTown = function(newId){
+  const st = tierIdx(), town = $("town");
+  let box = $("iso");
+  if (!box) { town.innerHTML = `<div id="iso" role="group" aria-label="Mapa do mosteiro"></div>`; box = $("iso");
+    town.dataset.ini = "1"; }
+  box.setAttribute("aria-label", `Mapa do mosteiro: ${TIERS[st].nm}`);
+  const g = (gx,gy)=>{ const p = isoPos(gx,gy); return (p.l*10).toFixed(1)+","+(p.t*7.583).toFixed(1); };
+  box.innerHTML = `<svg class="ground" viewBox="0 0 1000 758.3" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="${g(0,0)} ${g(12,0)} ${g(12,12)} ${g(0,12)}" fill="#9ccb7c"/>
+    <polygon points="${g(0,0)} ${g(12,0)} ${g(12,12)} ${g(0,12)}" fill="none" stroke="#7fb560" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="${g(2.2,2.2)} ${g(10,2.2)} ${g(10,10)} ${g(2.2,10)}" fill="#b9dc9c"/>
+    <polygon points="${g(6.5,7.2)} ${g(7.4,7.2)} ${g(7.4,12)} ${g(6.5,12)}" fill="#e9d3a6"/>
+    <polygon points="${g(2.2,9.2)} ${g(10,9.2)} ${g(10,10)} ${g(2.2,10)}" fill="#e9d3a6"/>
+    <polygon points="${g(9.2,2.2)} ${g(10,2.2)} ${g(10,10)} ${g(9.2,10)}" fill="#e9d3a6"/>
+    <polygon points="${g(2.2,2.2)} ${g(10,2.2)} ${g(10,3)} ${g(2.2,3)}" fill="#e9d3a6"/>
+    <polygon points="${g(2.2,2.2)} ${g(3,2.2)} ${g(3,10)} ${g(2.2,10)}" fill="#e9d3a6"/>
+  </svg>`;
+  const add = (tag, cls, gx, gy, w, inner, attrs) => { const el = document.createElement(tag); el.className = "o " + cls; el.innerHTML = inner; if (attrs) Object.keys(attrs).forEach(a=>el.setAttribute(a, attrs[a])); isoPlace(el, gx, gy, w); box.appendChild(el); return el; };
+  DECO.forEach(d=>add("div","deco",d[1],d[2],d[3],PIC(d[0],"#5fae4a"),{"aria-hidden":"true"}));
+  add("button","casa",CASA_AT[0],CASA_AT[1],CASA_W[st],`<span class="hit"></span>`+PIC("mosteiro-"+st,"#f7efd9"),{"data-casa":"1","aria-label":`${TIERS[st].nm}. Lugares abertos: ${nRooms()} de ${D.length}`});
+  add("div","pal",CASA_AT[0]+1.5,CASA_AT[1]+0.9,0.62,`<img class="main" src="${palImg()}" alt="${esc(palName())}">`,{});
+  D.forEach(d=>{ const at = SALA_AT[d.id]; if (!at) return; const cost = ROOM_STARS[d.tier];
+    if (S.rooms[d.id]) add("button","sala"+(at[0]>=10.8?" dir":"")+(newId===d.id?" novo":""),at[0],at[1],SALA_W[d.id]||1.9,`<span class="hit"></span>`+PIC("sala-"+d.id)+`<img class="who" src="${IMG(d.id)}" alt="">`,{"data-sala":d.id,"aria-label":`${d.room.nm}. Lembrança: ${d.nm}`});
+    else if (S.gifts[d.id]) { add("button","lot",at[0],at[1],1.2,`<span class="hit"></span><span class="sign"></span>`,{"data-sala":d.id,"aria-label":`Lugar para abrir: ${d.room.nm}. Precisa de ${cost} estrelas`});
+      const lb = add("div","lbl",at[0],at[1],1.2,`<span class="sign" style="visibility:hidden"></span><span class="tag${S.stars>=cost?" go":""}">${esc(d.room.nm)}</span>`,{"aria-hidden":"true"}); lb.style.zIndex = 900; }
+  });
+  const alvo = newId || (town.dataset.ini ? (D.find(d=>S.gifts[d.id] && !S.rooms[d.id])||{}).id : null);
+  if (newId || town.dataset.ini) { delete town.dataset.ini; requestAnimationFrame(()=>{
+    if (town.scrollWidth <= town.clientWidth) return;
+    const el = alvo && box.querySelector(`[data-sala="${alvo}"]`);
+    const x = el ? el.offsetLeft - town.clientWidth/2 : (town.scrollWidth - town.clientWidth) * 0.5;
+    town.scrollTo({left: Math.max(0, Math.min(town.scrollWidth - town.clientWidth, x)), behavior: newId ? "smooth" : "auto"}); }); }
+};
+$("town").addEventListener("click", e=>{
+  const s = e.target.closest("[data-sala]");
+  if (s) { const c = $("r-"+s.dataset.sala); if (c) { c.scrollIntoView({behavior:"smooth", block:"center"}); c.animate([{boxShadow:"0 0 0 0 #f2b632"},{boxShadow:"0 0 0 6px #f2b632"},{boxShadow:"0 0 0 0 #f2b632"}],{duration:1200}); } return; }
+  if (e.target.closest("[data-casa]")) toast(`${TIERS[tierIdx()].nm}. Lugares abertos: ${nRooms()} de ${D.length}.`);
+});
 
 /* ---------- Guia, HUD e ciclo ---------- */
 function guide(){
