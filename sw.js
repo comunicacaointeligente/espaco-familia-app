@@ -36,7 +36,8 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     e.respondWith(fetch(req).then(function (r) {
       var copia = r.clone();
-      caches.open(CASCA).then(function (c) { c.put('./', copia); });
+      // So a tela do aplicativo e guardada; jogo e pagina de divulgacao nao (25/12/2026).
+      if (r.ok && url.pathname.replace(/index\.html$/, '') === new URL(self.registration.scope).pathname) caches.open(CASCA).then(function (c) { c.put('./', copia); });
       return r;
     }).catch(function () { return caches.match('./'); }));
     return;

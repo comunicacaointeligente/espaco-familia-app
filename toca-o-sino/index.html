@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toca o Sino, jogo do Espaço da Família</title>
+<meta name="description" content="Três pistas, um sino e um santo para reconhecer. Para jogar em equipes, um contra o outro ou sozinho.">
+<link rel="canonical" href="https://app.aici.com.br/familia/toca-o-sino/">
+<link rel="icon" href="assets/capa-sino.jpg">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="https://app.aici.com.br/familia/toca-o-sino/">
+<meta property="og:title" content="Toca o Sino, jogo do Espaço da Família">
+<meta property="og:description" content="Três pistas, um sino e um santo para reconhecer. Para jogar em equipes, um contra o outro ou sozinho.">
+<meta property="og:image" content="https://app.aici.com.br/familia/toca-o-sino/assets/capa-sino.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600,100&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --creme:#f6efe0; --cafe:#2b2118; --laranja:#d97736;
+  --azul:#2f5d9e; --mostarda:#d9a441; --habito:#6b4a36; --folha:#5d7a4a;
+  --papel:#fffaf0; --sombra:#e9dbbd;
+  --ruido:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .09 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --titulo:"Fraunces",Georgia,"Times New Roman",serif;
+  --texto:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+  --lado:clamp(22px,5vw,64px);
+  --respiro:clamp(76px,10vw,150px);
+  --bw:340px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ruido),var(--creme);color:var(--cafe);font-family:var(--texto);font-weight:400;font-size:clamp(1.08rem,.35vw + 1rem,1.25rem);line-height:1.5;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;line-height:1.04;letter-spacing:-.015em;margin:0;text-wrap:balance}
+p{margin:0}
+.dentro{width:100%;max-width:1240px;margin:0 auto;padding-inline:var(--lado)}
+.bloco{padding-block:var(--respiro);position:relative}
+.h2{font-size:clamp(2.2rem,4.6vw,4rem)}
+.grande{font-size:clamp(2.3rem,5vw,4.5rem)}
+.apoio{max-width:33em}
+
+/* foco e ligações */
+a{color:inherit;text-decoration-color:var(--laranja);text-decoration-thickness:3px;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--cafe);outline-offset:4px;border-radius:6px}
+.escuro :focus-visible{outline-color:var(--creme)}
+.pular{position:absolute;left:12px;top:-80px;background:var(--papel);padding:10px 16px;z-index:50;border-radius:8px}
+.pular:focus{top:12px}
+
+/* botões */
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-family:var(--texto);font-weight:600;font-size:1.15rem;line-height:1.2;color:var(--cafe);background:var(--laranja);border:2px dashed rgba(43,33,24,.5);border-radius:16px;padding:17px 30px;text-decoration:none;cursor:pointer;transition:transform .18s ease-out;-webkit-tap-highlight-color:transparent}
+.botao:hover{transform:translateY(-2px)}
+.botao:active{transform:translateY(1px)}
+.botao--linha{background:transparent;border:2px solid var(--cafe)}
+.botao svg{width:30px;height:30px;flex:none}
+.botao[disabled]{opacity:.45;cursor:default;transform:none}
+
+/* entradas ao rolar */
+.js .entra{opacity:0;transform:translateY(26px);transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .entra.visivel{opacity:1;transform:none}
+
+/* costura dos blocos chapados */
+.chapado{background-image:var(--ruido)}
+.chapado::before,.chapado::after{content:"";position:absolute;left:0;right:0;height:0;border-top:2px dashed currentColor;opacity:.35;pointer-events:none}
+.chapado::before{top:14px}.chapado::after{bottom:14px}
+.azul{background-color:var(--azul);color:var(--creme)}
+.marrom{background-color:var(--habito);color:var(--creme)}
+.mostarda{background-color:var(--mostarda);color:var(--cafe)}
+
+/* ---------- bandeirinhas ---------- */
+.varal{position:absolute;top:0;left:0;width:100%;height:clamp(84px,10vw,140px);pointer-events:none}
+.varal svg{width:100%;height:100%}
+.varal .fio{fill:none;stroke:var(--cafe);stroke-width:2;opacity:.55}
+.escuro .varal .fio{stroke:var(--creme)}
+.varal .band{transform-origin:0 0;animation:balanca 4.2s ease-in-out infinite alternate;animation-delay:var(--at,0s)}
+@keyframes balanca{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* ---------- topo ---------- */
+.topo{position:relative;min-height:min(100vh,880px);display:flex;flex-direction:column;overflow:hidden}
+.cabeca{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:clamp(92px,9.6vw,136px)}
+.marca{display:inline-flex;align-items:center;gap:10px;font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:1.55rem;letter-spacing:-.01em}
+.marca svg{width:34px;height:34px}
+.linha-cima{font-size:1.05rem}
+.topo-grade{flex:1;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:clamp(24px,4vw,70px);align-items:end}
+.topo-texto{align-self:center;padding-block:clamp(18px,2.4vw,36px) clamp(60px,7vw,96px)}
+.topo h1{font-size:clamp(2.55rem,5.5vw,5rem);line-height:1;max-width:8em}
+.topo .apoio{margin-top:clamp(18px,2vw,28px);font-size:clamp(1.15rem,1.5vw,1.4rem);max-width:27em}
+.topo .acoes{margin-top:clamp(22px,2.4vw,34px);display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.miuda{font-size:1rem}
+.chao{position:absolute;left:0;right:0;bottom:0;height:clamp(40px,5vw,64px);background:var(--sombra);z-index:0}
+.cena{--bw:clamp(250px,26vw,372px);position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.4vw,22px);padding-bottom:clamp(18px,2.4vw,30px)}
+.cena .anfitriao{height:calc(var(--bw)*1.08);width:auto;flex:none;margin-left:calc(var(--bw)*-.1)}
+
+/* ---------- barraca ---------- */
+.barraca{position:relative;width:var(--bw);padding-top:calc(var(--bw)*.235);flex:none}
+.toldo{position:absolute;top:0;left:-8%;width:116%;z-index:4}
+.toldo svg{width:100%;height:auto}
+.vao{position:relative;margin:0 4%;height:calc(var(--bw)*var(--alt,1.02));background:var(--sombra);border-inline:calc(var(--bw)*.034) solid var(--habito);overflow:hidden}
+.vao .santo{position:absolute;left:50%;bottom:0;height:86%;width:auto;max-width:none;transform:translateX(-50%)}
+.pano{position:absolute;inset:0;z-index:2;background:var(--ruido),var(--folha);display:grid;place-items:center;padding-top:16%;transform-origin:50% 0;transition:transform .95s cubic-bezier(.65,0,.2,1)}
+.pano::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(255,250,240,.8);border-radius:4px}
+.pano svg{width:46%;height:auto;animation:respira 3.6s ease-in-out infinite alternate}
+@keyframes respira{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.barraca.aberta .pano{transform:translateY(-104%)}
+.balcao{position:relative;z-index:3;margin:0 -2.5%;background:var(--ruido),var(--habito);border-top:calc(var(--bw)*.03) solid #7c5943;min-height:calc(var(--bw)*.2);border-radius:0 0 6px 6px}
+.sineta{position:absolute;right:7%;bottom:0;width:calc(var(--bw)*.15);z-index:3;transform-origin:50% 8%}
+.tocando{animation:sino .9s ease-out}
+@keyframes sino{0%{transform:rotate(0)}15%{transform:rotate(-22deg)}35%{transform:rotate(17deg)}55%{transform:rotate(-11deg)}75%{transform:rotate(6deg)}100%{transform:rotate(0)}}
+
+/* ---------- rodada ---------- */
+.rodada{padding-top:clamp(70px,8vw,120px)}
+.rodada-grade{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;grid-template-areas:'cab palco' 'jogo palco';column-gap:clamp(30px,5vw,80px);align-items:start}
+.rodada-cabeca{grid-area:cab}.rodada-jogo{grid-area:jogo}.palco{grid-area:palco}
+.rodada .instrucao{margin-top:18px;max-width:26em;font-size:clamp(1.12rem,1.4vw,1.32rem)}
+.fichas{margin-top:clamp(24px,2.4vw,34px);display:grid;gap:20px;max-width:560px}
+.ficha{position:relative;background:var(--papel);border-radius:4px;padding:30px 26px 22px;box-shadow:0 1px 0 rgba(43,33,24,.16),0 14px 22px -18px rgba(43,33,24,.5);transform:rotate(var(--giro,0deg));transform-origin:54px 0;animation:pendura .7s cubic-bezier(.2,.8,.3,1) both}
+.ficha:nth-child(1){--giro:-1.1deg}.ficha:nth-child(2){--giro:.8deg}.ficha:nth-child(3){--giro:-.6deg}
+.ficha::before{content:"";position:absolute;left:-14px;right:-14px;top:-4px;border-top:2px solid rgba(43,33,24,.5)}
+.ficha::after{content:"";position:absolute;left:46px;top:-17px;width:16px;height:40px;border-radius:4px;background:var(--mostarda);box-shadow:inset 0 -14px 0 rgba(43,33,24,.14),inset 0 13px 0 -11px rgba(43,33,24,.55)}
+@keyframes pendura{from{opacity:0;transform:translateY(-14px) rotate(-7deg)}to{opacity:1;transform:rotate(var(--giro,0deg))}}
+.ficha-topo{display:flex;justify-content:space-between;gap:12px;font-size:.98rem;padding-left:52px;margin-bottom:10px}
+.ficha-texto{font-size:clamp(1.2rem,1.55vw,1.42rem);line-height:1.36}
+.ficha.velha{padding:14px 20px 12px}.ficha.velha::before,.ficha.velha::after{display:none}.ficha.velha .ficha-topo{padding-left:0;margin-bottom:2px}.ficha.velha .ficha-texto{font-size:1.05rem}
+.comandos{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;max-width:560px}
+.opcoes{margin-top:30px;display:grid;gap:12px;max-width:560px}
+.opcoes p{font-size:1rem}
+.opcao{font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:1.25rem;text-align:left;color:var(--cafe);background:var(--papel);border:2px solid var(--cafe);border-radius:14px;padding:16px 22px;cursor:pointer;transition:transform .18s ease-out}
+.opcao:hover{transform:translateX(6px)}
+.opcao[disabled]{opacity:.45;text-decoration:line-through;cursor:default;transform:none}
+.recado{margin-top:26px;max-width:560px;font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:clamp(1.4rem,2vw,1.8rem);line-height:1.15;min-height:1.2em}
+.recado span{display:block}
+.depois{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px}
+[hidden]{display:none!important}
+.palco{display:flex;align-items:flex-end;gap:clamp(18px,2.4vw,34px)}
+.barraca--jogo{--bw:clamp(300px,29vw,400px);--alt:1.2}
+.balcao--placa{padding:calc(var(--bw)*.05) 7% calc(var(--bw)*.06)}
+.placa{position:relative;background:var(--papel);border-radius:4px;padding:14px 18px;min-height:5.3em;display:grid;align-content:center;font-size:1.05rem;line-height:1.35;text-align:center;transform:rotate(-.8deg)}
+.placa b{display:block;font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:1.3rem;line-height:1.12;margin-bottom:4px}
+.placa::before,.placa::after{content:"";position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:var(--habito)}
+.placa::before{left:8px}.placa::after{right:8px}
+.lousa{position:relative;flex:none;width:248px;background:var(--ruido),var(--cafe);color:var(--creme);border:10px solid var(--habito);border-radius:8px;padding:20px 18px 22px;margin-bottom:54px}
+.lousa::before,.lousa::after{content:"";position:absolute;bottom:-64px;width:10px;height:56px;background:var(--habito);border-radius:0 0 3px 3px}
+.lousa::before{left:14px;transform:rotate(7deg)}.lousa::after{right:14px;transform:rotate(-7deg)}
+.lousa-rotulo{font-size:1rem}
+.lousa-num{font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:4.6rem;line-height:1;margin:2px 0 6px}
+.lousa-num.pulou{animation:pulo .6s cubic-bezier(.2,.8,.3,1)}
+@keyframes pulo{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.lousa-santos{display:flex;gap:8px;align-items:center;font-size:.95rem;margin-bottom:14px}
+.lousa-santos i{width:13px;height:13px;border-radius:50%;border:2px solid var(--creme);display:block}
+.lousa-santos i.feito{background:var(--creme)}
+.lousa-regra{border-top:2px dashed rgba(246,239,224,.5);padding-top:13px;font-size:.98rem;line-height:1.4}
+.lousa-regra span{display:block}
+
+/* ---------- desfile ---------- */
+.desfile{overflow:hidden;padding-top:clamp(30px,5vw,70px)}
+.trilho{display:flex;width:max-content;animation:anda 95s linear infinite}
+.grupo{display:flex;align-items:flex-end;gap:clamp(26px,4vw,60px);padding-right:clamp(26px,4vw,60px)}
+.grupo img{height:clamp(150px,18vw,250px);width:auto;max-width:none}
+@keyframes anda{to{transform:translateX(-50%)}}
+
+/* ---------- a ideia ---------- */
+.dupla{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(24px,5vw,80px);align-items:center}
+.dupla .apoio{margin-top:clamp(20px,2.6vw,34px);font-size:clamp(1.2rem,1.7vw,1.5rem)}
+.dupla img{width:min(100%,410px);height:auto;justify-self:center}
+
+/* ---------- como funciona ---------- */
+.passos{list-style:none;margin:clamp(40px,6vw,80px) 0 0;padding:0 0 10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,34px);align-items:start}
+.passo{position:relative;background:var(--papel);border-radius:10px;box-shadow:0 1px 0 rgba(43,33,24,.16),0 16px 24px -20px rgba(43,33,24,.5);rotate:var(--giro);margin-top:var(--desce)}
+.passo:nth-child(1){--giro:-1.4deg;--desce:0px;--cor:var(--azul)}
+.passo:nth-child(2){--giro:1.2deg;--desce:24px;--cor:var(--mostarda)}
+.passo:nth-child(3){--giro:-1deg;--desce:0px;--cor:var(--habito)}
+.passo:nth-child(4){--giro:1.3deg;--desce:24px;--cor:var(--folha)}
+.canhoto{background:var(--ruido),var(--cor);border-radius:10px 10px 0 0;padding:20px 22px 24px;border-bottom:3px dashed var(--papel);position:relative}
+.canhoto::before,.canhoto::after{content:"";position:absolute;bottom:-12px;width:22px;height:22px;border-radius:50%;background:var(--creme);z-index:1}
+.canhoto::before{left:-11px}.canhoto::after{right:-11px}
+.numero{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--papel);font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:2.6rem;line-height:1}
+.passo-corpo{padding:26px 22px 30px}
+.passo h3{font-size:clamp(1.45rem,2vw,1.8rem);margin-bottom:10px}
+
+/* ---------- para quem é ---------- */
+.lugares{margin-top:clamp(50px,7vw,90px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px)}
+.lugar{display:grid;justify-items:center;gap:26px;text-align:center}
+.lugar{--bw:clamp(190px,19vw,250px)}
+.lugar .barraca{--alt:1.16}
+.lugar .vao .santo{height:88%}
+.lugar h3{font-size:clamp(1.6rem,2.3vw,2.1rem);margin-bottom:8px}
+.lugar p{max-width:19em}
+.linha-apoio{margin-top:clamp(44px,6vw,76px);text-align:center;font-size:clamp(1.15rem,1.6vw,1.4rem);max-width:30em;margin-inline:auto}
+
+/* ---------- o que vem ---------- */
+.itens{list-style:none;margin:clamp(40px,6vw,76px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,4vw,64px)}
+.itens li{padding:28px 0 30px;border-top:2px dashed rgba(246,239,224,.45)}
+.itens h3{font-size:clamp(1.45rem,2vw,1.85rem);margin-bottom:8px}
+
+/* ---------- oferta ---------- */
+.bilhete{position:relative;margin-top:clamp(40px,6vw,76px);background:var(--papel);border-radius:14px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);box-shadow:0 1px 0 rgba(43,33,24,.18),0 22px 30px -26px rgba(43,33,24,.55);rotate:-.6deg}
+.bilhete-lista{padding:clamp(28px,4vw,54px);border-left:18px solid var(--azul);border-radius:14px 0 0 14px;display:grid;align-content:center}
+.bilhete-lista ul{list-style:none;margin:0;padding:0;display:grid;gap:16px;font-size:clamp(1.2rem,1.7vw,1.45rem)}
+.bilhete-lista li{display:flex;gap:14px;align-items:baseline}
+.bilhete-lista li::before{content:"";flex:none;width:14px;height:18px;background:var(--mostarda);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%);transform:translateY(2px)}
+.bilhete-preco{position:relative;padding:clamp(28px,4vw,54px);border-left:3px dashed rgba(43,33,24,.45);display:grid;gap:16px;justify-items:start;align-content:center}
+.bilhete-preco::before,.bilhete-preco::after{content:"";position:absolute;left:-14px;width:25px;height:25px;border-radius:50%;background:var(--creme)}
+.bilhete-preco::before{top:-13px}.bilhete-preco::after{bottom:-13px}
+.etiqueta{font-size:1.05rem}
+.preco-linha{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.preco{font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:clamp(3.2rem,6vw,5.2rem);line-height:.95;letter-spacing:-.02em;white-space:nowrap}
+
+.por-ano{font-family:var(--titulo);font-weight:600;font-size:1.7rem}
+.jogos3{margin-top:clamp(40px,6vw,76px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.4vw,48px)}
+.capa{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--azul);display:grid;place-items:center}
+.capa img{width:100%;height:100%;object-fit:cover}.capa svg{width:58%;height:58%}
+.jogos3 h3{font-size:clamp(1.45rem,2vw,1.85rem);margin:20px 0 8px}
+
+/* ---------- perguntas ---------- */
+.quadro{margin-top:clamp(40px,6vw,76px);background:var(--ruido),var(--folha);border:16px solid var(--habito);border-radius:10px;padding:clamp(26px,4vw,56px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,40px);align-items:start}
+.quadro details{position:relative;background:var(--papel);border-radius:3px;box-shadow:0 12px 16px -14px rgba(43,33,24,.7);rotate:var(--giro,0deg)}
+.quadro details:nth-child(odd){--giro:-.7deg}.quadro details:nth-child(even){--giro:.6deg}
+.quadro details::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:var(--pino,var(--mostarda));box-shadow:inset -3px -3px 0 rgba(43,33,24,.22)}
+.quadro details:nth-child(3n+2){--pino:var(--azul)}.quadro details:nth-child(3n){--pino:var(--laranja)}
+.quadro summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 24px 22px;font-family:var(--titulo);font-weight:600;font-variation-settings:"SOFT" 100;font-size:clamp(1.25rem,1.7vw,1.5rem);line-height:1.15}
+.quadro summary::-webkit-details-marker{display:none}
+.mais{flex:none;position:relative;width:22px;height:22px;transition:transform .25s ease-out}
+.mais::before,.mais::after{content:"";position:absolute;left:0;top:9px;width:22px;height:4px;border-radius:2px;background:var(--cafe)}
+.mais::after{transform:rotate(90deg)}
+details[open] .mais{transform:rotate(45deg)}
+.quadro details p{padding:0 24px 26px}
+
+/* ---------- fecho ---------- */
+.fecho::before,.fecho::after{display:none}
+.fecho{padding-top:clamp(150px,17vw,250px);padding-bottom:0;overflow:hidden;text-align:center}
+.fecho h2{font-size:clamp(3.1rem,10.6vw,9.6rem);line-height:.94;letter-spacing:-.03em}
+.fecho .botao{margin-top:clamp(30px,4vw,56px)}
+.fila{margin-top:clamp(50px,7vw,90px);display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.4vw,40px)}
+.fila img{height:clamp(150px,17vw,240px);width:auto;max-width:none;flex:none}
+.rodape{background:var(--cafe);color:var(--creme);text-align:center;padding:30px var(--lado);font-size:1rem}
+
+/* ---------- celular ---------- */
+@media (max-width:900px){
+  .passos{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:20px}
+  .passo:nth-child(n){--desce:0px}
+  .itens{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rodada-grade{grid-template-columns:minmax(0,1fr);grid-template-areas:none;grid-template-rows:none;row-gap:26px}
+  .rodada-cabeca,.rodada-jogo,.palco{grid-area:auto}
+  .palco,.rodada-jogo{display:contents}
+  .rodada-cabeca{order:1}.barraca--jogo{order:2;justify-self:center;scroll-margin-top:18px}.recado{order:3}.depois{order:4}.fichas{order:5}.comandos{order:6}.opcoes{order:7}.lousa{order:8;justify-self:center}
+  .fichas,.comandos,.opcoes,.recado,.depois{margin-top:0;max-width:none}
+  .fichas{margin-top:8px}
+  .recado{min-height:0;text-align:center}.recado:empty{display:none}
+  .depois{justify-content:center}
+  .barraca--jogo{--bw:min(230px,60vw)}
+  .barraca--jogo .balcao--placa{margin-inline:-20%}
+  .lousa{width:min(100%,380px);margin-bottom:0;display:grid;grid-template-columns:auto 1fr;gap:0 20px;align-items:center}
+  .lousa::before,.lousa::after{display:none}
+  .lousa-regra{grid-column:1/-1;margin-top:4px}
+  .lousa-num{font-size:3.6rem;margin:0}
+  .lousa-santos{margin:0;justify-self:end}
+  .lousa-rotulo{grid-column:1/-1}
+}
+@media (max-width:720px){
+  .cabeca{flex-direction:column;align-items:flex-start;gap:4px}
+  .topo{min-height:0}
+  .topo-grade{grid-template-columns:minmax(0,1fr)}
+  .topo-texto{padding-bottom:34px}
+  .topo .acoes .botao{width:100%}
+  .cena{--bw:176px}
+  .cena{padding-bottom:22px}
+  .comandos .botao{width:100%}
+  .dupla{grid-template-columns:minmax(0,1fr)}
+  .dupla img{width:210px}
+  .passos{grid-template-columns:minmax(0,1fr);gap:26px}
+  .passo{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .passo:nth-child(odd){--giro:-1deg}.passo:nth-child(even){--giro:1deg}
+  .canhoto{border-radius:10px 0 0 10px;border-bottom:0;border-right:3px dashed var(--papel);padding:20px 16px;display:grid;align-items:center}
+  .canhoto::before,.canhoto::after{bottom:auto;left:auto;right:-12px}
+  .canhoto::before{top:-11px}.canhoto::after{bottom:-11px;top:auto}
+  .numero{width:60px;height:60px;font-size:2.1rem}
+  .passo-corpo{padding:22px 20px 24px}
+  .lugares{grid-template-columns:minmax(0,1fr);gap:44px}
+  .lugar{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;gap:26px}
+  .lugar{--bw:128px}
+  .itens{grid-template-columns:minmax(0,1fr)}
+  .jogos3{grid-template-columns:minmax(0,1fr);gap:40px}
+  .bilhete{grid-template-columns:minmax(0,1fr);rotate:0deg}
+  .bilhete-lista{border-left:0;border-top:16px solid var(--azul);border-radius:14px 14px 0 0}
+  .bilhete-preco{border-left:0;border-top:3px dashed rgba(43,33,24,.45)}
+  .bilhete-preco::before,.bilhete-preco::after{top:-14px;bottom:auto}
+  .bilhete-preco::before{left:-13px}.bilhete-preco::after{left:auto;right:-13px}
+  .bilhete-preco .botao{width:100%}
+  .quadro{grid-template-columns:minmax(0,1fr);border-width:12px}
+  .fila img:nth-child(n+5){display:none}
+  .fecho .botao{width:100%}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .entra{opacity:1;transform:none}
+  .desfile{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<a class="pular" href="#rodada">Ir para a rodada</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sino" viewBox="0 0 64 64">
+    <rect x="27" y="3" width="10" height="21" rx="5" fill="#6b4a36"/>
+    <path d="M32 19c-12 0-15 12-17.500 27h35C47 31 44 19 32 19z" fill="#d9a441"/>
+    <rect x="10" y="44" width="44" height="8" rx="4" fill="#b98a2e"/>
+    <circle cx="32" cy="57" r="5" fill="#2b2118"/>
+  </symbol>
+  <symbol id="sino-liso" viewBox="0 0 64 64">
+    <rect x="27" y="3" width="10" height="19" rx="5" fill="currentColor"/>
+    <path d="M32 19c-12 0-15 12-17.500 26h35C47 31 44 19 32 19z" fill="currentColor"/>
+    <rect x="10" y="47" width="44" height="6" rx="3" fill="currentColor"/>
+    <circle cx="32" cy="59" r="4" fill="currentColor"/>
+  </symbol>
+  <symbol id="interrogacao" viewBox="0 0 120 170">
+    <text x="60" y="140" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="170" fill="#fffaf0" stroke="#34482a" stroke-width="2.500" stroke-dasharray="7 6" paint-order="fill">?</text>
+  </symbol>
+</svg>
+
+<header class="topo">
+  <div class="varal" data-varal="topo" aria-hidden="true"></div>
+  <div class="dentro cabeca">
+    <span class="marca"><svg aria-hidden="true"><use href="#sino"/></svg>Toca o Sino</span>
+    <span class="linha-cima">Jogo do Espaço da Família</span>
+  </div>
+  <div class="dentro topo-grade">
+    <div class="topo-texto">
+      <h1>Você reconhece um santo com três pistas?</h1>
+      <p class="apoio">Para jogar em equipes, um contra o outro ou sozinho, no telão da catequese ou na TV de casa. Jogue uma rodada aqui mesmo, antes de assinar.</p>
+      <div class="acoes">
+        <a class="botao" href="#rodada"><svg aria-hidden="true"><use href="#sino-liso"/></svg>Jogar uma rodada</a>
+        <span class="miuda">Abre no navegador. Nada para imprimir.</span>
+      </div>
+    </div>
+    <div class="cena">
+      <div class="barraca" aria-hidden="true">
+        <div class="toldo" data-toldo="#2f5d9e"></div>
+        <div class="vao">
+          <div class="pano"><svg><use href="#interrogacao"/></svg></div>
+        </div>
+        <div class="balcao"></div>
+      </div>
+      <img class="anfitriao" src="assets/dombosco.webp" width="312" height="520" alt="Boneco de massinha de Dom Bosco, de braços abertos, ao lado da barraca">
+    </div>
+  </div>
+  <div class="chao" aria-hidden="true"></div>
+</header>
+
+<main>
+
+<section class="bloco rodada" id="rodada" aria-labelledby="t-rodada">
+  <div class="dentro rodada-grade">
+    <div class="rodada-cabeca">
+      <h2 class="h2" id="t-rodada">Quem é o santo?</h2>
+      <p class="instrucao">Leia a pista. Se souber, toque o sino e responda. Quanto menos pistas, mais pontos.</p>
+    </div>
+    <div class="rodada-jogo">
+      <div class="fichas" id="fichas" aria-live="polite"></div>
+      <div class="comandos" id="comandos">
+        <button class="botao" type="button" id="btn-sino"><svg aria-hidden="true" id="sino-botao"><use href="#sino-liso"/></svg>Toco o sino</button>
+        <button class="botao botao--linha" type="button" id="btn-pista">Quero mais uma pista</button>
+      </div>
+      <div class="opcoes" id="opcoes" role="group" aria-label="Sua resposta" hidden></div>
+      <div class="recado" id="recado" role="status" aria-live="polite"></div>
+      <div class="depois" id="depois" hidden></div>
+    </div>
+    <div class="palco">
+      <div class="barraca barraca--jogo" id="barraca">
+        <div class="toldo" data-toldo="#2f5d9e" aria-hidden="true"></div>
+        <div class="vao">
+          <img class="santo" id="santo" src="assets/francisco-g.webp" width="600" height="1000" alt="" aria-hidden="true">
+          <div class="pano" aria-hidden="true"><svg><use href="#interrogacao"/></svg></div>
+          <svg class="sineta" id="sineta" viewBox="0 0 64 64" aria-hidden="true"><use href="#sino"/></svg>
+        </div>
+        <div class="balcao balcao--placa">
+          <p class="placa" id="placa" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="lousa" aria-label="Placar">
+        <div class="lousa-rotulo">Sua equipe</div>
+        <div class="lousa-num" id="pontos">0</div>
+        <div class="lousa-santos" id="bolinhas" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="lousa-regra"><span>Com uma pista, 30 pontos.</span><span>Com duas, 20 pontos.</span><span>Com três, 10 pontos.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="desfile" id="desfile">
+  <div class="trilho" id="trilho"></div>
+</div>
+
+<section class="bloco chapado azul escuro" aria-labelledby="t-ideia">
+  <div class="dentro dupla">
+    <div class="entra">
+      <h2 class="grande" id="t-ideia">Encontro de catequese não precisa ser em silêncio o tempo todo.</h2>
+      <p class="apoio">Tem hora de rezar baixinho e tem hora de a turma inteira gritar o nome de um santo. O Toca o Sino cuida da segunda parte.</p>
+    </div>
+    <img class="entra" style="--d:.15s" src="assets/teresinha-g.webp" width="600" height="1000" loading="lazy" alt="Boneco de massinha de Santa Teresinha com rosas e crucifixo">
+  </div>
+</section>
+
+<section class="bloco" aria-labelledby="t-como">
+  <div class="dentro">
+    <h2 class="h2 entra" id="t-como">Três pistas, um sino</h2>
+    <ol class="passos">
+      <li class="passo entra"><div class="canhoto"><span class="numero">1</span></div><div class="passo-corpo"><h3>Escolha como jogar</h3><p>Em equipes, um contra o outro ou sozinho, para bater o próprio recorde.</p></div></li>
+      <li class="passo entra" style="--d:.1s"><div class="canhoto"><span class="numero">2</span></div><div class="passo-corpo"><h3>A pista aparece</h3><p>Começa pela mais difícil. A cada pista nova, a resposta vale menos.</p></div></li>
+      <li class="passo entra" style="--d:.2s"><div class="canhoto"><span class="numero">3</span></div><div class="passo-corpo"><h3>Quem sabe, toca o sino</h3><p>Quem tocar primeiro responde. Se errar, a vez passa.</p></div></li>
+      <li class="passo entra" style="--d:.3s"><div class="canhoto"><span class="numero">4</span></div><div class="passo-corpo"><h3>O santo entra em cena</h3><p>O pano sobe, o santo aparece e a turma ouve um pouco da história dele.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloco chapado mostarda" aria-labelledby="t-erro">
+  <div class="dentro dupla">
+    <div class="entra">
+      <h2 class="grande" id="t-erro">Pergunta e resposta vira prova. Pista vira conversa.</h2>
+      <p class="apoio">Quando o jogo só cobra a resposta certa, quem não sabe se cala. Com as pistas, cada criança entra na rodada por um caminho: uma se lembra do presépio, outra se lembra dos bichos, outra já ouviu falar de Assis.</p>
+    </div>
+    <img class="entra" style="--d:.15s" src="assets/francisco-g.webp" width="600" height="1000" loading="lazy" alt="Boneco de massinha de São Francisco de Assis com um passarinho na mão">
+  </div>
+</section>
+
+<section class="bloco" aria-labelledby="t-quem">
+  <div class="dentro">
+    <h2 class="h2 entra" id="t-quem">Feito para três lugares</h2>
+    <div class="lugares">
+      <article class="lugar entra">
+        <div class="barraca"><div class="toldo" data-toldo="#2f5d9e" aria-hidden="true"></div><div class="vao"><img class="santo" src="assets/jp2.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de São João Paulo II acenando"></div><div class="balcao"></div></div>
+        <div><h3>Na catequese</h3><p>Para o catequista que quer fechar o encontro com a turma de pé.</p></div>
+      </article>
+      <article class="lugar entra" style="--d:.12s">
+        <div class="barraca"><div class="toldo" data-toldo="#d9a441" aria-hidden="true"></div><div class="vao"><img class="santo" src="assets/jose.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de São José com lírios"></div><div class="balcao"></div></div>
+        <div><h3>Em casa</h3><p>Para uma noite de jogo em família ou para a criança que quer jogar sozinha.</p></div>
+      </article>
+      <article class="lugar entra" style="--d:.24s">
+        <div class="barraca"><div class="toldo" data-toldo="#5d7a4a" aria-hidden="true"></div><div class="vao"><img class="santo" src="assets/antonio.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de Santo Antônio com um pão nas mãos"></div><div class="balcao"></div></div>
+        <div><h3>Na festa da paróquia</h3><p>Para o encontro de férias, o retiro das crianças e a festa do padroeiro.</p></div>
+      </article>
+    </div>
+    <p class="linha-apoio entra">Um computador ligado na TV ou no projetor já resolve. Também abre no celular e no tablet.</p>
+  </div>
+</section>
+
+<section class="bloco chapado marrom escuro" aria-labelledby="t-vem">
+  <div class="dentro">
+    <h2 class="h2 entra" id="t-vem">O que vem no jogo</h2>
+    <ul class="itens">
+      <li class="entra"><h3>Santos desenhados em massinha</h3><p>Os mesmos amigos que as crianças já conhecem do Espaço da Família.</p></li>
+      <li class="entra" style="--d:.08s"><h3>Três pistas por santo</h3><p>Da mais difícil à mais fácil, com a história contada no fim.</p></li>
+      <li class="entra" style="--d:.16s"><h3>Sino para cada equipe</h3><p>Tocou primeiro, responde primeiro.</p></li>
+      <li class="entra"><h3>Placar na tela</h3><p>Soma os pontos e mostra de quem é a vez.</p></li>
+      <li class="entra" style="--d:.08s"><h3>Rodada final</h3><p>Uma última chance de virar o placar.</p></li>
+      <li class="entra" style="--d:.16s"><h3>Tela cheia</h3><p>Para TV, telão e projetor.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" aria-labelledby="t-tres">
+  <div class="dentro">
+    <h2 class="h2 entra" id="t-tres">Três jogos na mesma assinatura</h2>
+    <div class="jogos3">
+      <article class="entra"><div class="capa"><img src="assets/capa-sino.jpg" width="720" height="720" loading="lazy" alt="Capa do jogo Toca o Sino"></div><h3>Toca o Sino</h3><p>Três pistas, um sino e a turma inteira tentando reconhecer o santo.</p></article>
+      <article class="entra" style="--d:.1s"><div class="capa"><img src="assets/capa-fazendinha.jpg" width="800" height="800" loading="lazy" alt="Capa do jogo Fazendinha Boa Semente"></div><h3>Fazendinha Boa Semente</h3><p>Plante, colha e responda aos desafios da fé com os santos amigos.</p></article>
+      <article class="entra" style="--d:.2s"><div class="capa"><img src="assets/capa-mosteiro.jpg" width="800" height="800" loading="lazy" alt="Capa do jogo Mosteiro das Histórias"></div><h3>Mosteiro das Histórias</h3><p>Viaje, ouça as histórias dos santos e ajude o mosteiro a crescer.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="oferta" style="padding-top:0" aria-labelledby="t-oferta">
+  <div class="dentro">
+    <h2 class="h2 entra" id="t-oferta">O Toca o Sino faz parte do Plano da Família</h2>
+    <p class="apoio entra" style="margin-top:22px">Não há compra avulsa. Quem assina o Espaço da Família joga os três jogos.</p>
+    <div class="bilhete entra">
+      <div class="bilhete-lista">
+        <ul>
+          <li>Toca o Sino, com todos os santos do jogo</li>
+          <li>Fazendinha Boa Semente</li>
+          <li>Mosteiro das Histórias</li>
+          <li>Tela cheia para TV e projetor</li>
+        </ul>
+      </div>
+      <div class="bilhete-preco">
+        <span class="etiqueta">Incluído na assinatura</span>
+        <div class="preco-linha"><span class="preco">R$ 97</span><span class="por-ano">por ano</span></div>
+        <p>Cerca de R$ 8 por mês.</p>
+        <a class="botao" href="https://www.aici.com.br/espaco-familia?src=toca-o-sino">Assinar o Plano da Família</a>
+        <p class="miuda">Já é assinante? Entre com o e-mail da compra e o jogo aparece na área de jogos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" style="padding-top:0" aria-labelledby="t-perguntas">
+  <div class="dentro">
+    <h2 class="h2 entra" id="t-perguntas">Perguntas de quem vai apresentar o jogo</h2>
+    <div class="quadro entra">
+      <details><summary>Posso comprar só o Toca o Sino?<span class="mais" aria-hidden="true"></span></summary><p>Não. O jogo está incluído no Plano da Família, junto com a Fazendinha Boa Semente e o Mosteiro das Histórias.</p></details>
+      <details><summary>Precisa instalar alguma coisa?<span class="mais" aria-hidden="true"></span></summary><p>Não. O jogo abre no navegador do computador, do tablet ou do celular.</p></details>
+      <details><summary>Funciona na TV e no telão?<span class="mais" aria-hidden="true"></span></summary><p>Sim. Ligue o computador na TV ou no projetor e use a tela cheia.</p></details>
+      <details><summary>Quantas crianças podem jogar?<span class="mais" aria-hidden="true"></span></summary><p>Quantas couberem na sala. A turma se divide em duas ou três equipes.</p></details>
+      <details><summary>Dá para jogar sozinho?<span class="mais" aria-hidden="true"></span></summary><p>Dá. A criança pode jogar sozinha, para bater o próprio recorde, ou contra mais um ou dois jogadores.</p></details>
+      <details><summary>Preciso preparar as perguntas?<span class="mais" aria-hidden="true"></span></summary><p>Não. As pistas já vêm prontas. Você só apresenta.</p></details>
+      <details><summary>Serve para adolescentes e adultos?<span class="mais" aria-hidden="true"></span></summary><p>Serve. As primeiras pistas pedem mais conhecimento, e isso anima os mais velhos.</p></details>
+      <details><summary>Já sou assinante. Como entro no jogo?<span class="mais" aria-hidden="true"></span></summary><p>Entre no Espaço da Família com o e-mail da compra. O Toca o Sino fica na área de jogos, ao lado dos outros dois.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="bloco chapado azul escuro fecho" aria-labelledby="t-fecho">
+  <div class="varal" data-varal="fecho" aria-hidden="true"></div>
+  <div class="dentro">
+    <h2 class="entra" id="t-fecho">Quem sabe, toca o sino.</h2>
+    <a class="botao entra" style="--d:.12s" href="https://www.aici.com.br/espaco-familia?src=toca-o-sino">Assinar o Plano da Família</a>
+  </div>
+  <div class="fila">
+    <img src="assets/batista.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de São João Batista">
+    <img src="assets/calcuta.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de Santa Teresa de Calcutá">
+    <img src="assets/francisco.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de São Francisco de Assis">
+    <img src="assets/dulce.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de Santa Dulce dos Pobres">
+    <img src="assets/carlo.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de São Carlo Acutis">
+    <img src="assets/juandiego.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de São Juan Diego">
+    <img src="assets/antonio.webp" width="312" height="520" loading="lazy" alt="Boneco de massinha de Santo Antônio">
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">Toca o Sino é um jogo do Espaço da Família, da Comunicação Inteligente.</footer>
+
+<script>
+(function(){
+  'use strict';
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function(id){return document.getElementById(id)};
+
+  /* ---- toldos listrados ---- */
+  function toldo(cor){
+    var n=8,W=400,t=34,y=86,w=W/n,s='',i,c,a,b;
+    for(i=0;i<n;i++){
+      c=i%2?'#fffaf0':cor; a=t+i*(W-2*t)/n; b=t+(i+1)*(W-2*t)/n;
+      s+='<polygon points="'+a+',0 '+b+',0 '+((i+1)*w)+','+y+' '+(i*w)+','+y+'" fill="'+c+'"/>';
+      s+='<path d="M'+(i*w)+','+y+' h'+w+' v14 a'+(w/2)+','+(w/2)+' 0 0 1 '+(-w)+',0 z" fill="'+c+'"/>';
+    }
+    var borda='M'+t+',0 H'+(W-t)+' L'+W+','+y+' v14';
+    for(i=0;i<n;i++) borda+=' a'+(w/2)+','+(w/2)+' 0 0 1 '+(-w)+',0';
+    borda+=' v-14 z';
+    s+='<path d="'+borda+'" fill="none" stroke="#2b2118" stroke-opacity=".3" stroke-width="1.5"/>';
+    s+='<rect x="0" y="'+(y-2)+'" width="'+W+'" height="4" fill="#2b2118" opacity=".16"/>';
+    s+='<path d="M6,'+(y+8)+' H'+(W-6)+'" stroke="#2b2118" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>';
+    return '<svg viewBox="-2 -2 404 130" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+  }
+  document.querySelectorAll('[data-toldo]').forEach(function(el){el.innerHTML=toldo(el.dataset.toldo)});
+
+  /* ---- fios de bandeirinhas ---- */
+  function fio(o){
+    var x0=-30,x1=1470,cx=720,cy=(o.y0+o.y1)/2+2*o.sag,s='',i,t,u,x,y,dx,dy,ang;
+    s+='<path class="fio" d="M'+x0+','+o.y0+' Q'+cx+','+cy+' '+x1+','+o.y1+'"/>';
+    for(i=0;i<o.n;i++){
+      t=(i+.5)/o.n;u=1-t;
+      x=u*u*x0+2*u*t*cx+t*t*x1; y=u*u*o.y0+2*u*t*cy+t*t*o.y1;
+      dx=2*u*(cx-x0)+2*t*(x1-cx); dy=2*u*(cy-o.y0)+2*t*(o.y1-cy);
+      ang=Math.atan2(dy,dx)*180/Math.PI;
+      var w=o.w,h=o.w*1.35;
+      s+='<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+ang.toFixed(1)+')"><g class="band" style="--at:'+(-(i*37%42)/10)+'s"><polygon points="'+(-w/2)+',0 '+(w/2)+',0 '+(w/2)+','+h+' 0,'+(h*.7)+' '+(-w/2)+','+h+'" fill="'+o.cores[(i+o.passo)%o.cores.length]+'"/></g></g>';
+    }
+    return s;
+  }
+  var paleta={topo:['#2f5d9e','#d9a441','#5d7a4a','#6b4a36'],fecho:['#d9a441','#f6efe0','#5d7a4a','#f6efe0']};
+  document.querySelectorAll('[data-varal]').forEach(function(el){
+    var c=paleta[el.dataset.varal];
+    el.innerHTML='<svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">'+
+      fio({y0:-12,y1:-6,sag:7,n:31,w:21,cores:c,passo:2})+
+      fio({y0:26,y1:34,sag:30,n:22,w:38,cores:c,passo:0})+'</svg>';
+  });
+
+  /* ---- desfile dos 19 bonecos ---- */
+  var todos=[['antonio','Santo Antônio'],['aparecida','Nossa Senhora Aparecida'],['batista','São João Batista'],['bento','São Bento'],['bernadette','Santa Bernadette'],['calcuta','Santa Teresa de Calcutá'],['carlo','São Carlo Acutis'],['dombosco','Dom Bosco'],['dulce','Santa Dulce dos Pobres'],['fatima','os três pastorinhos de Fátima'],['francisco','São Francisco de Assis'],['jose','São José'],['jp2','São João Paulo II'],['juandiego','São Juan Diego'],['luis','São Luís Maria de Montfort'],['nsra','Nossa Senhora'],['pio','São Pio de Pietrelcina'],['teresa','Santa Teresa'],['teresinha','Santa Teresinha']];
+  function grupo(oculto){
+    return '<div class="grupo"'+(oculto?' aria-hidden="true"':'')+'>'+todos.map(function(s){
+      return '<img src="assets/'+s[0]+'.webp" height="520" width="'+(s[0]==='fatima'?658:312)+'" alt="'+(oculto?'':'Boneco de massinha de '+s[1])+'">';
+    }).join('')+'</div>';
+  }
+  $('trilho').innerHTML=grupo(false)+grupo(true);
+
+  /* ---- entradas ao rolar ---- */
+  if('IntersectionObserver' in window && !calmo){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visivel');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.12});
+    document.querySelectorAll('.entra').forEach(function(el){io.observe(el)});
+  }else{
+    document.querySelectorAll('.entra').forEach(function(el){el.classList.add('visivel')});
+  }
+
+  /* ---- som de sino (WebAudio, sem arquivo) ---- */
+  var ctx=null;
+  function tocaSom(){
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended')ctx.resume();
+      var agora=ctx.currentTime;
+      [[1320,.26,1.1],[2640,.12,.7],[3960,.06,.45],[1987,.07,.9]].forEach(function(p){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.value=p[0];
+        g.gain.setValueAtTime(0,agora);g.gain.linearRampToValueAtTime(p[1],agora+.008);g.gain.exponentialRampToValueAtTime(.0001,agora+p[2]);
+        o.connect(g);g.connect(ctx.destination);o.start(agora);o.stop(agora+p[2]+.05);
+      });
+    }catch(e){}
+  }
+  function balanca(el){el.classList.remove('tocando');void el.getBoundingClientRect();el.classList.add('tocando')}
+
+  /* ---- rodada de demonstração ---- */
+  var santos=[
+    {img:'francisco-g',nome:'São Francisco de Assis',pistas:['No Natal de 1223, em Greccio, preparou um presépio para todos verem como Jesus nasceu.','Chamava o sol, a lua e os bichos de irmãos.','Nasceu em Assis, na Itália.'],opcoes:['São Francisco de Assis','Santo Antônio','São Bento'],frase:'A Igreja o lembra no dia 4 de outubro.'},
+    {img:'dulce-g',nome:'Santa Dulce dos Pobres',pistas:['Em 1949, sem ter onde abrigar 70 doentes, pediu para usar o galinheiro do convento.','O povo a chamava de Anjo Bom da Bahia.','É a primeira santa nascida no Brasil.'],opcoes:['Santa Dulce dos Pobres','Santa Teresinha','Santa Teresa de Calcutá'],frase:'Daquele galinheiro nasceu um grande hospital.'},
+    {img:'carlo-g',nome:'São Carlo Acutis',pistas:['Montou na internet uma exposição sobre os milagres eucarísticos pelo mundo.','Dizia que a Eucaristia era a sua autoestrada para o céu.','Gostava de futebol e de videogame e era craque em computador.'],opcoes:['São Carlo Acutis','São João Bosco','São João Paulo II'],frase:'Foi declarado santo em 2025.'}
+  ];
+  var VALE=[30,20,10];
+  var e={i:0,pistas:1,pontos:0,ordem:[],erradas:{}};
+  var elFichas=$('fichas'),elCom=$('comandos'),elOp=$('opcoes'),elRec=$('recado'),elDep=$('depois'),elBar=$('barraca'),elSanto=$('santo'),elPlaca=$('placa'),elPontos=$('pontos'),bolinhas=$('bolinhas').children;
+
+  function embaralha(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+  function ficha(n){
+    var d=document.createElement('div');d.className='ficha';
+    d.innerHTML='<div class="ficha-topo"><span>Pista '+n+' de 3</span><span>Vale '+VALE[n-1]+' pontos</span></div><p class="ficha-texto"></p>';
+    d.querySelector('p').textContent=santos[e.i].pistas[n-1];
+    [].forEach.call(elFichas.children,function(x){x.classList.add('velha')});elFichas.appendChild(d);
+  }
+  function placaEspera(){elPlaca.innerHTML='<b>Santo '+(e.i+1)+' de 3</b>';}
+  function comeca(){
+    e.pistas=1;e.erradas={};e.ordem=embaralha(santos[e.i].opcoes);
+    elFichas.innerHTML='';ficha(1);
+    elSanto.src='assets/'+santos[e.i].img+'.webp';elSanto.alt='';elSanto.setAttribute('aria-hidden','true');
+    placaEspera();
+    elRec.textContent='';elDep.hidden=true;elDep.innerHTML='';elOp.hidden=true;elCom.hidden=false;$('btn-pista').hidden=false;
+  }
+  function mostraOpcoes(){
+    elOp.innerHTML='';
+    e.ordem.forEach(function(nome){
+      var b=document.createElement('button');b.type='button';b.className='opcao';b.textContent=nome;
+      if(e.erradas[nome])b.disabled=true;
+      b.addEventListener('click',function(){responde(nome)});
+      elOp.appendChild(b);
+    });
+    elCom.hidden=true;elOp.hidden=false;elRec.textContent='';
+    var p=elOp.querySelector('button:not([disabled])');if(p)p.focus({preventScroll:true});
+  }
+  function responde(nome){
+    var s=santos[e.i];
+    if(nome===s.nome){revela(VALE[e.pistas-1],true)}
+    else{
+      e.erradas[nome]=true;
+      if(e.pistas<3){
+        e.pistas++;ficha(e.pistas);
+        elOp.hidden=true;elCom.hidden=false;$('btn-pista').hidden=e.pistas>=3;
+        elRec.textContent='Ainda não. Leia mais uma pista.';
+        $('btn-sino').focus({preventScroll:true});
+      }else{revela(0,false)}
+    }
+  }
+  function revela(ganho,acertou){
+    var s=santos[e.i],ultimo=e.i===santos.length-1;
+    e.pontos+=ganho;
+    elOp.hidden=true;elCom.hidden=true;elFichas.innerHTML='';
+    elSanto.alt='Boneco de massinha de '+s.nome;elSanto.removeAttribute('aria-hidden');
+    elBar.classList.add('aberta');
+    elPlaca.innerHTML='<b></b><span></span>';elPlaca.firstChild.textContent=s.nome+'.';elPlaca.lastChild.textContent=s.frase;
+    elPontos.textContent=e.pontos;elPontos.classList.remove('pulou');void elPontos.offsetWidth;elPontos.classList.add('pulou');
+    bolinhas[e.i].classList.add('feito');
+    elRec.innerHTML='';
+    var l1=document.createElement('span');l1.textContent=acertou?'Acertou! O santo entra em cena. +'+ganho+' pontos':'0 ponto';elRec.appendChild(l1);
+    if(ultimo){var l2=document.createElement('span');l2.textContent='Fim da rodada. Sua equipe fez '+e.pontos+' pontos.';elRec.appendChild(l2)}
+    elDep.innerHTML='';
+    var b;
+    if(ultimo){
+      b=document.createElement('a');b.className='botao';b.href='#oferta';b.textContent='Quero o jogo completo';
+      var r=document.createElement('button');r.type='button';r.className='botao botao--linha';r.textContent='Jogar de novo';
+      r.addEventListener('click',function(){e.i=0;e.pontos=0;elPontos.textContent='0';[].forEach.call(bolinhas,function(x){x.classList.remove('feito')});fecha()});
+      elDep.appendChild(b);elDep.appendChild(r);
+    }else{
+      b=document.createElement('button');b.type='button';b.className='botao';b.textContent='Próximo santo';
+      b.addEventListener('click',function(){e.i++;fecha()});
+      elDep.appendChild(b);
+    }
+    elDep.hidden=false;b.focus({preventScroll:true});
+    var q=elBar.getBoundingClientRect();
+    if(q.top<0||q.bottom>window.innerHeight)elBar.scrollIntoView({behavior:calmo?'auto':'smooth',block:window.innerWidth<=900?'start':'center'});
+  }
+  function fecha(){
+    elBar.classList.remove('aberta');elDep.hidden=true;elRec.textContent='';
+    setTimeout(function(){comeca();$('btn-sino').focus({preventScroll:true})},calmo?0:960);
+  }
+  $('btn-sino').addEventListener('click',function(){tocaSom();balanca($('sineta'));balanca($('sino-botao'));setTimeout(mostraOpcoes,calmo?0:420)});
+  $('btn-pista').addEventListener('click',function(){
+    if(e.pistas<3){e.pistas++;ficha(e.pistas);elRec.textContent=''}
+    if(e.pistas>=3){$('btn-pista').hidden=true;$('btn-sino').focus({preventScroll:true})}
+  });
+  comeca();
+})();
+</script>
+</body>
+</html>
