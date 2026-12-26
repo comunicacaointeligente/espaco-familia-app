@@ -669,7 +669,7 @@ details[open] .mais{transform:rotate(45deg)}
     elPontos.textContent=e.pontos;elPontos.classList.remove('pulou');void elPontos.offsetWidth;elPontos.classList.add('pulou');
     bolinhas[e.i].classList.add('feito');
     elRec.innerHTML='';
-    var l1=document.createElement('span');l1.textContent=acertou?'Acertou! O santo entra em cena. +'+ganho+' pontos':'0 ponto';elRec.appendChild(l1);
+    var l1=document.createElement('span');l1.textContent=acertou?'Acertou! O santo entra em cena. +'+ganho+' pontos':'0 pontos';elRec.appendChild(l1);
     if(ultimo){var l2=document.createElement('span');l2.textContent='Fim da rodada. Sua equipe fez '+e.pontos+' pontos.';elRec.appendChild(l2)}
     elDep.innerHTML='';
     var b;
