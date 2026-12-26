@@ -1,6 +1,6 @@
 /* Espaço da Família · aplicativo instalável · service worker
    VERSAO e trocada pelo build_app.py a cada montagem (apaga o cache antigo). */
-var VERSAO = 'f3bbc961e1';
+var VERSAO = 'f555c6778a';
 var CASCA = 'familia-casca-' + VERSAO;
 var IMAGENS = 'familia-imagens-v1';
 var TETO_IMAGENS = 400;
